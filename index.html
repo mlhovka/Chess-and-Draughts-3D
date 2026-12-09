@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deskové hry 3D</title>
+  <title>Deskové hry 3D (Board Games 3D)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
@@ -18,12 +18,13 @@
       gap: 28px;
     }
     h1 { font-size: 28px; font-weight: 700; letter-spacing: 0.4px; text-align: center; }
+    .subtitle { font-size: 14px; color: #94a3b8; margin-top: -18px; text-align: center; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 20px;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
     }
     a.card {
       background: #1e293b;
@@ -45,22 +46,22 @@
       transform: translateY(-2px);
     }
     .icon { font-size: 54px; line-height: 1; }
-    .title { font-size: 22px; font-weight: 700; }
+    .title { font-size: 20px; font-weight: 700; text-align: center; }
     .sub { font-size: 13px; color: #94a3b8; text-align: center; }
   </style>
 </head>
 <body>
-  <h1>Vyber si hru</h1>
+  <h1>Vyber si hru (Choose a Game)</h1>
   <div class="grid">
     <a class="card" href="sachy.html">
       <div class="icon">♟️</div>
-      <div class="title">3D Šachy</div>
-      <div class="sub">Hra proti počítači • 8 úrovní</div>
+      <div class="title">3D Šachy (3D Chess)</div>
+      <div class="sub">Hra proti počítači • 8 úrovní (Player vs AI)</div>
     </a>
     <a class="card" href="dama.html">
       <div class="icon">⛀</div>
-      <div class="title">3D Dáma</div>
-      <div class="sub">Česká dáma 8×8 • 8 úrovní</div>
+      <div class="title">3D Dáma (3D Draughts)</div>
+      <div class="sub">Česká dáma 8×8 • 8 úrovní (Czech Draughts)</div>
     </a>
   </div>
 </body>
