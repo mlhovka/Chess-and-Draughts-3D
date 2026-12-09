@@ -1133,11 +1133,11 @@
             <option value="1">1 – Úplný začátečník (~600 ELO)</option>
             <option value="2">2 – Začátečník (~850 ELO)</option>
             <option value="3">3 – Rekreační hráč (~1100 ELO)</option>
-            <option value="4" selected>4 – Mírně pokročilý (~1350 ELO)</option>
-            <option value="5">5 – Pokročilý (~1600 ELO)</option>
-            <option value="6">6 – Klubový hráč (~1850 ELO)</option>
-            <option value="7">7 – Silný turnajový hráč (~2100 ELO)</option>
-            <option value="8">8 – Mistr (~2350+ ELO)</option>
+            <option value="4" selected>4 – Mírně pokročilý (~1400 ELO)</option>
+            <option value="5">5 – Pokročilý (~1700 ELO)</option>
+            <option value="6">6 – Klubový hráč (~1950 ELO)</option>
+            <option value="7">7 – Silný turnajový hráč (~2200 ELO)</option>
+            <option value="8">8 – Velmistr (~2450+ ELO)</option>
           </select>
         </div>
 
@@ -1385,11 +1385,11 @@
           '1 – Úplný začátečník (~600 ELO)',
           '2 – Začátečník (~850 ELO)',
           '3 – Rekreační hráč (~1100 ELO)',
-          '4 – Mírně pokročilý (~1350 ELO)',
-          '5 – Pokročilý (~1600 ELO)',
-          '6 – Klubový hráč (~1850 ELO)',
-          '7 – Silný turnajový hráč (~2100 ELO)',
-          '8 – Mistr (~2350+ ELO)'
+          '4 – Mírně pokročilý (~1400 ELO)',
+          '5 – Pokročilý (~1700 ELO)',
+          '6 – Klubový hráč (~1950 ELO)',
+          '7 – Silný turnajový hráč (~2200 ELO)',
+          '8 – Velmistr (~2450+ ELO)'
         ],
         lblTime: 'Časový limit (hodiny)',
         timeOptions: [
@@ -1531,11 +1531,11 @@
           '1 – Complete Beginner (~600 ELO)',
           '2 – Beginner (~850 ELO)',
           '3 – Casual Player (~1100 ELO)',
-          '4 – Intermediate (~1350 ELO)',
-          '5 – Advanced (~1600 ELO)',
-          '6 – Club Player (~1850 ELO)',
-          '7 – Strong Tournament (~2100 ELO)',
-          '8 – Master (~2350+ ELO)'
+          '4 – Intermediate (~1400 ELO)',
+          '5 – Advanced (~1700 ELO)',
+          '6 – Club Player (~1950 ELO)',
+          '7 – Strong Tournament (~2200 ELO)',
+          '8 – Grandmaster (~2450+ ELO)'
         ],
         lblTime: 'Time control (clock)',
         timeOptions: [
@@ -2873,209 +2873,1147 @@
       }
     };
 
-    // =========================================================================
-    // 2. WEB WORKER PRO AI + POZÁPASOVOU ANALÝZU (60 FPS 3D BEZ ZASEKÁNÍ)
-    // =========================================================================
-    const workerSource = `
-      importScripts('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js');
 
-      const VALS = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-      const PST = {
-        p: [
-          [ 0,  0,  0,  0,  0,  0,  0,  0],
-          [50, 50, 50, 50, 50, 50, 50, 50],
-          [10, 10, 20, 30, 30, 20, 10, 10],
-          [ 5,  5, 10, 27, 27, 10,  5,  5],
-          [ 0,  0,  0, 24, 24,  0,  0,  0],
-          [ 5, -5,-10,  0,  0,-10, -5,  5],
-          [ 5, 10, 10,-22,-22, 10, 10,  5],
-          [ 0,  0,  0,  0,  0,  0,  0,  0]
+    // =========================================================================
+    // VYSOKORYCHLOSTNÍ ŠACHOVÝ ENGINE (0x88 + ZOBRIST TT + ITERATIVE DEEPENING)
+    // =========================================================================
+    function createFastChessEngine() {
+      const EMPTY = 0;
+      const PAWN = 1, KNIGHT = 2, BISHOP = 3, ROOK = 4, QUEEN = 5, KING = 6;
+      const FLAG_EP = 1, FLAG_CASTLE = 2, FLAG_DOUBLE = 3;
+
+      const MG_VAL = [0, 100, 325, 340, 510, 950, 20000];
+      const EG_VAL = [0, 115, 315, 335, 545, 975, 20000];
+      const PHASE_WEIGHT = [0, 0, 1, 1, 2, 4, 0];
+
+      // Piece-Square Tables (from White's perspective, index 0 = rank 8, 56 = rank 1)
+      const MG_PST = {
+        1: [
+           0,  0,  0,  0,  0,  0,  0,  0,
+          75, 75, 75, 75, 75, 75, 75, 75,
+          25, 25, 35, 48, 48, 35, 25, 25,
+           8,  8, 16, 32, 32, 16,  8,  8,
+           0,  0,  8, 26, 26,  8,  0,  0,
+           4, -4, -8,  4,  4, -8, -4,  4,
+           6, 10, 10,-24,-24, 10, 10,  6,
+           0,  0,  0,  0,  0,  0,  0,  0
         ],
-        n: [
-          [-50,-40,-30,-30,-30,-30,-40,-50],
-          [-40,-20,  0,  0,  0,  0,-20,-40],
-          [-30,  0, 12, 16, 16, 12,  0,-30],
-          [-30,  5, 16, 22, 22, 16,  5,-30],
-          [-30,  0, 16, 22, 22, 16,  0,-30],
-          [-30,  5, 12, 16, 16, 12,  5,-30],
-          [-40,-20,  0,  5,  5,  0,-20,-40],
-          [-50,-40,-30,-30,-30,-30,-40,-50]
+        2: [
+          -50,-40,-30,-30,-30,-30,-40,-50,
+          -40,-20,  0,  4,  4,  0,-20,-40,
+          -30,  5, 16, 22, 22, 16,  5,-30,
+          -30,  8, 20, 28, 28, 20,  8,-30,
+          -30,  4, 18, 26, 26, 18,  4,-30,
+          -30,  6, 14, 18, 18, 14,  6,-30,
+          -40,-20,  0,  4,  4,  0,-20,-40,
+          -50,-40,-30,-30,-30,-30,-40,-50
         ],
-        b: [
-          [-20,-10,-10,-10,-10,-10,-10,-20],
-          [-10,  0,  0,  0,  0,  0,  0,-10],
-          [-10,  0,  8, 12, 12,  8,  0,-10],
-          [-10,  6,  6, 12, 12,  6,  6,-10],
-          [-10,  0, 12, 12, 12, 12,  0,-10],
-          [-10, 10, 10, 10, 10, 10, 10,-10],
-          [-10,  6,  0,  0,  0,  0,  6,-10],
-          [-20,-10,-10,-10,-10,-10,-10,-20]
+        3: [
+          -20,-10,-10,-10,-10,-10,-10,-20,
+          -10,  2,  0,  0,  0,  0,  2,-10,
+          -10,  4, 10, 14, 14, 10,  4,-10,
+          -10,  8,  8, 16, 16,  8,  8,-10,
+          -10,  2, 14, 16, 16, 14,  2,-10,
+          -10, 12, 12, 12, 12, 12, 12,-10,
+          -10,  8,  2,  0,  0,  2,  8,-10,
+          -20,-10,-12,-10,-10,-12,-10,-20
         ],
-        r: [
-          [ 0,  0,  0,  0,  0,  0,  0,  0],
-          [ 6, 12, 12, 12, 12, 12, 12,  6],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [ 0,  0,  0,  6,  6,  0,  0,  0]
+        4: [
+           4,  4,  6,  8,  8,  6,  4,  4,
+          14, 20, 20, 20, 20, 20, 20, 14,
+          -4,  0,  2,  2,  2,  2,  0, -4,
+          -4,  0,  2,  2,  2,  2,  0, -4,
+          -4,  0,  2,  2,  2,  2,  0, -4,
+          -4,  0,  2,  2,  2,  2,  0, -4,
+          -4,  0,  2,  4,  4,  2,  0, -4,
+           0,  0,  4, 10, 10,  4,  0,  0
         ],
-        q: [
-          [-20,-10,-10, -5, -5,-10,-10,-20],
-          [-10,  0,  0,  0,  0,  0,  0,-10],
-          [-10,  0,  5,  5,  5,  5,  0,-10],
-          [ -5,  0,  5,  5,  5,  5,  0, -5],
-          [  0,  0,  5,  5,  5,  5,  0, -5],
-          [-10,  5,  5,  5,  5,  5,  0,-10],
-          [-10,  0,  5,  0,  0,  0,  0,-10],
-          [-20,-10,-10, -5, -5,-10,-10,-20]
+        5: [
+          -20,-10,-10, -5, -5,-10,-10,-20,
+          -10,  0,  4,  4,  4,  4,  0,-10,
+          -10,  4,  8,  8,  8,  8,  4,-10,
+           -5,  2,  8,  8,  8,  8,  2, -5,
+            0,  2,  8,  8,  8,  8,  2, -5,
+          -10,  6,  8,  8,  8,  8,  4,-10,
+          -10,  2,  6,  4,  4,  4,  2,-10,
+          -20,-10,-10, -5, -5,-10,-10,-20
         ],
-        k: [
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-20,-30,-30,-40,-40,-30,-30,-20],
-          [-10,-20,-20,-20,-20,-20,-20,-10],
-          [ 20, 20,  0,  0,  0,  0, 20, 20],
-          [ 20, 30, 10,  0,  0, 10, 30, 20]
+        6: [
+          -40,-50,-50,-60,-60,-50,-50,-40,
+          -40,-50,-50,-60,-60,-50,-50,-40,
+          -40,-50,-50,-60,-60,-50,-50,-40,
+          -40,-50,-50,-60,-60,-50,-50,-40,
+          -30,-40,-40,-50,-50,-40,-40,-30,
+          -20,-30,-30,-30,-30,-30,-30,-20,
+           15, 20, -5,-15,-15, -5, 20, 15,
+           20, 34, 18,-10,  0,-10, 34, 20
         ]
       };
 
-      function evaluateBoard(game) {
-        if (game.in_checkmate()) {
-          return game.turn() === 'w' ? -99999 : 99999;
-        }
-        if (game.in_draw() || game.in_stalemate()) return 0;
+      const EG_PST = {
+        1: [
+           0,  0,  0,  0,  0,  0,  0,  0,
+          95, 95, 95, 95, 95, 95, 95, 95,
+          55, 55, 55, 60, 60, 55, 55, 55,
+          28, 28, 30, 34, 34, 30, 28, 28,
+          12, 12, 14, 18, 18, 14, 12, 12,
+           4,  4,  4,  6,  6,  4,  4,  4,
+           0,  0,  0,  0,  0,  0,  0,  0,
+           0,  0,  0,  0,  0,  0,  0,  0
+        ],
+        6: [
+          -40,-25,-15,-10,-10,-15,-25,-40,
+          -25,  0, 12, 16, 16, 12,  0,-25,
+          -15, 12, 26, 32, 32, 26, 12,-15,
+          -10, 16, 32, 40, 40, 32, 16,-10,
+          -10, 16, 32, 40, 40, 32, 16,-10,
+          -15, 12, 26, 32, 32, 26, 12,-15,
+          -25,  0, 12, 16, 16, 12,  0,-25,
+          -40,-25,-15,-10,-10,-15,-25,-40
+        ]
+      };
 
-        const board = game.board();
-        let score = 0;
+      // Curated Opening Book (FEN board+turn key -> array of strong UCI moves)
+      const OPENING_BOOK = {
+        'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w': ['e2e4', 'd2d4', 'c2c4', 'g1f3'],
+        'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b': ['c7c5', 'e7e5', 'e7e6', 'c7c6'],
+        'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b': ['g8f6', 'd7d5', 'e7e6'],
+        'rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b': ['e7e5', 'g8f6', 'c7c5', 'e7e6'],
+        'rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b': ['d7d5', 'g8f6', 'c7c5'],
+        // 1. e4 e5
+        'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w': ['g1f3', 'f1c4'],
+        'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b': ['b8c6', 'g8f6'],
+        'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w': ['f1b5', 'f1c4', 'd2d4'],
+        'r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b': ['a7a6', 'g8f6'],
+        'r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w': ['b5a4'],
+        'r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b': ['g8f6', 'b7b5'],
+        'r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w': ['e1g1'],
+        'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b': ['f8c5', 'g8f6'],
+        'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w': ['c2c3', 'd2d3', 'e1g1'],
+        // 1. e4 c5 (Sicilian)
+        'rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w': ['g1f3', 'b1c3'],
+        'rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b': ['d7d6', 'b8c6', 'e7e6'],
+        'rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w': ['d2d4'],
+        'rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b': ['c5d4'],
+        'rnbqkbnr/pp2pppp/3p4/8/3NP3/8/PPP2PPP/RNBQKB1R b': ['g8f6'],
+        'rnbqkb1r/pp2pppp/3p1n2/8/3NP3/8/PPP2PPP/RNBQKB1R w': ['b1c3'],
+        'rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b': ['a7a6', 'g7g6', 'e7e6'],
+        // 1. e4 e6 (French)
+        'rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w': ['d2d4'],
+        'rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b': ['d7d5'],
+        'rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w': ['b1c3', 'b1d2', 'e4e5'],
+        // 1. e4 c6 (Caro-Kann)
+        'rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w': ['d2d4'],
+        'rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b': ['d7d5'],
+        'rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w': ['b1c3', 'e4e5'],
+        // 1. d4 d5 / Nf6
+        'rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w': ['c2c4', 'g1f3'],
+        'rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b': ['e7e6', 'c7c6', 'd5c4'],
+        'rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w': ['c2c4', 'g1f3'],
+        'rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b': ['e7e6', 'g7g6'],
+        'rnbqkb1r/pppp1ppp/4pn2/8/2PP4/8/PP2PPPP/RNBQKBNR w': ['b1c3', 'g1f3'],
+        'rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b': ['f8b4', 'd7d5'],
+        'rnbqkb1r/pppppp1p/5np1/8/2PP4/8/PP2PPPP/RNBQKBNR w': ['b1c3'],
+        'rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b': ['f8g7', 'd7d5']
+      };
+
+      // Zobrist Hashing (64-bit split into two 32-bit arrays)
+      let seed = 1070372;
+      function rand32() {
+        seed ^= seed << 13;
+        seed ^= seed >>> 17;
+        seed ^= seed << 5;
+        return seed >>> 0;
+      }
+      const Z_PIECE_LO = new Uint32Array(13 * 128);
+      const Z_PIECE_HI = new Uint32Array(13 * 128);
+      for (let i = 0; i < 13 * 128; i++) {
+        Z_PIECE_LO[i] = rand32();
+        Z_PIECE_HI[i] = rand32();
+      }
+      const Z_CASTLE_LO = new Uint32Array(16);
+      const Z_CASTLE_HI = new Uint32Array(16);
+      for (let i = 0; i < 16; i++) {
+        Z_CASTLE_LO[i] = rand32();
+        Z_CASTLE_HI[i] = rand32();
+      }
+      const Z_EP_LO = new Uint32Array(129);
+      const Z_EP_HI = new Uint32Array(129);
+      for (let i = 0; i < 129; i++) {
+        Z_EP_LO[i] = rand32();
+        Z_EP_HI[i] = rand32();
+      }
+      const Z_TURN_LO = rand32();
+      const Z_TURN_HI = rand32();
+
+      // Transposition Table (131,072 entries)
+      const TT_SIZE = 131072;
+      const TT_MASK = TT_SIZE - 1;
+      const ttHashHi = new Uint32Array(TT_SIZE);
+      const ttDepth  = new Int8Array(TT_SIZE);
+      const ttFlag   = new Uint8Array(TT_SIZE);
+      const ttScore  = new Int32Array(TT_SIZE);
+      const ttMove   = new Int32Array(TT_SIZE);
+      const TT_EXACT = 1, TT_ALPHA = 2, TT_BETA = 3;
+
+      function clearTT() {
+        ttFlag.fill(0);
+      }
+
+      const board = new Int8Array(128);
+      let turn = 1; // 1 = white, -1 = black
+      let castling = 0; // 1=K, 2=Q, 4=k, 8=q
+      let ep = -1;
+      let halfMoves = 0;
+      let fullMoves = 1;
+      let wKingSq = 116;
+      let bKingSq = 4;
+      let hashLo = 0;
+      let hashHi = 0;
+
+      // Castling rights mask when moving from/to a square
+      const CASTLE_MASK = new Uint8Array(128);
+      CASTLE_MASK.fill(15);
+      CASTLE_MASK[112] = 15 ^ 2; // a1 -> lose Q
+      CASTLE_MASK[119] = 15 ^ 1; // h1 -> lose K
+      CASTLE_MASK[116] = 15 ^ 3; // e1 -> lose K,Q
+      CASTLE_MASK[0]   = 15 ^ 8; // a8 -> lose q
+      CASTLE_MASK[7]   = 15 ^ 4; // h8 -> lose k
+      CASTLE_MASK[4]   = 15 ^ 12; // e8 -> lose k,q
+
+      const KNIGHT_OFFS = [-33, -31, -18, -14, 14, 18, 31, 33];
+      const BISHOP_OFFS = [-17, -15, 15, 17];
+      const ROOK_OFFS   = [-16, -1, 1, 16];
+      const KING_OFFS   = [-17, -16, -15, -1, 1, 15, 16, 17];
+
+      function sqToAlgebraic(sq) {
+        const f = sq & 7;
+        const r = 8 - (sq >> 4);
+        return String.fromCharCode(97 + f) + r;
+      }
+
+      function algebraicToSq(str) {
+        const f = str.charCodeAt(0) - 97;
+        const r = 8 - parseInt(str[1], 10);
+        return (r << 4) | f;
+      }
+
+      function computeHash() {
+        let lo = 0, hi = 0;
         for (let r = 0; r < 8; r++) {
-          for (let c = 0; c < 8; c++) {
-            const p = board[r][c];
-            if (!p) continue;
-            const pstRow = p.color === 'w' ? r : (7 - r);
-            const val = VALS[p.type] + PST[p.type][pstRow][c];
-            score += (p.color === 'w' ? val : -val);
+          for (let f = 0; f < 8; f++) {
+            const sq = (r << 4) | f;
+            const p = board[sq];
+            if (p !== 0) {
+              const idx = (p + 6) * 128 + sq;
+              lo ^= Z_PIECE_LO[idx];
+              hi ^= Z_PIECE_HI[idx];
+            }
           }
         }
-        return score;
+        lo ^= Z_CASTLE_LO[castling];
+        hi ^= Z_CASTLE_HI[castling];
+        const epIdx = ep === -1 ? 128 : ep;
+        lo ^= Z_EP_LO[epIdx];
+        hi ^= Z_EP_HI[epIdx];
+        if (turn === -1) {
+          lo ^= Z_TURN_LO;
+          hi ^= Z_TURN_HI;
+        }
+        hashLo = lo >>> 0;
+        hashHi = hi >>> 0;
       }
 
-      function orderMoves(moves) {
-        return moves.sort((a, b) => {
-          let sa = 0, sb = 0;
-          if (a.captured) sa += 10 * VALS[a.captured] - VALS[a.piece];
-          if (b.captured) sb += 10 * VALS[b.captured] - VALS[b.piece];
-          if (a.promotion) sa += VALS[a.promotion];
-          if (b.promotion) sb += VALS[b.promotion];
-          if (a.san.includes('+')) sa += 45;
-          if (b.san.includes('+')) sb += 45;
-          return sb - sa;
-        });
-      }
-
-      function quiescence(game, alpha, beta, maximizing, qDepth) {
-        const standPat = evaluateBoard(game);
-        if (qDepth <= 0) return standPat;
-
-        if (maximizing) {
-          if (standPat >= beta) return beta;
-          if (alpha < standPat) alpha = standPat;
-          const caps = orderMoves(game.moves({ verbose: true }).filter(m => m.captured || m.promotion));
-          for (const m of caps) {
-            game.move(m);
-            const score = quiescence(game, alpha, beta, false, qDepth - 1);
-            game.undo();
-            if (score >= beta) return beta;
-            if (score > alpha) alpha = score;
+      function loadFen(fen) {
+        board.fill(0);
+        const parts = fen.split(' ');
+        const rows = parts[0].split('/');
+        const map = { P: 1, N: 2, B: 3, R: 4, Q: 5, K: 6, p: -1, n: -2, b: -3, r: -4, q: -5, k: -6 };
+        for (let r = 0; r < 8; r++) {
+          let f = 0;
+          for (let i = 0; i < rows[r].length; i++) {
+            const ch = rows[r][i];
+            if (ch >= '1' && ch <= '8') {
+              f += ch.charCodeAt(0) - 48;
+            } else {
+              const p = map[ch];
+              const sq = (r << 4) | f;
+              board[sq] = p;
+              if (p === 6) wKingSq = sq;
+              else if (p === -6) bKingSq = sq;
+              f++;
+            }
           }
-          return alpha;
+        }
+        turn = parts[1] === 'w' ? 1 : -1;
+        castling = 0;
+        if (parts[2] && parts[2] !== '-') {
+          if (parts[2].includes('K')) castling |= 1;
+          if (parts[2].includes('Q')) castling |= 2;
+          if (parts[2].includes('k')) castling |= 4;
+          if (parts[2].includes('q')) castling |= 8;
+        }
+        ep = (parts[3] && parts[3] !== '-') ? algebraicToSq(parts[3]) : -1;
+        halfMoves = parseInt(parts[4] || '0', 10);
+        fullMoves = parseInt(parts[5] || '1', 10);
+        computeHash();
+      }
+
+      // Is square `sq` attacked by side `byColor` (1 = white, -1 = black)?
+      function isSquareAttacked(sq, byColor) {
+        // Pawns
+        if (byColor === 1) {
+          if (((sq + 15) & 0x88) === 0 && board[sq + 15] === 1) return true;
+          if (((sq + 17) & 0x88) === 0 && board[sq + 17] === 1) return true;
         } else {
-          if (standPat <= alpha) return alpha;
-          if (beta > standPat) beta = standPat;
-          const caps = orderMoves(game.moves({ verbose: true }).filter(m => m.captured || m.promotion));
-          for (const m of caps) {
-            game.move(m);
-            const score = quiescence(game, alpha, beta, true, qDepth - 1);
-            game.undo();
-            if (score <= alpha) return alpha;
-            if (score < beta) beta = score;
+          if (((sq - 15) & 0x88) === 0 && board[sq - 15] === -1) return true;
+          if (((sq - 17) & 0x88) === 0 && board[sq - 17] === -1) return true;
+        }
+        // Knights
+        const kn = 2 * byColor;
+        for (let i = 0; i < 8; i++) {
+          const t = sq + KNIGHT_OFFS[i];
+          if ((t & 0x88) === 0 && board[t] === kn) return true;
+        }
+        // King
+        const kg = 6 * byColor;
+        for (let i = 0; i < 8; i++) {
+          const t = sq + KING_OFFS[i];
+          if ((t & 0x88) === 0 && board[t] === kg) return true;
+        }
+        // Bishops & Queens (diagonals)
+        const bq1 = 3 * byColor, qn = 5 * byColor;
+        for (let i = 0; i < 4; i++) {
+          const off = BISHOP_OFFS[i];
+          let t = sq + off;
+          while ((t & 0x88) === 0) {
+            const p = board[t];
+            if (p !== 0) {
+              if (p === bq1 || p === qn) return true;
+              break;
+            }
+            t += off;
           }
-          return beta;
+        }
+        // Rooks & Queens (orthogonals)
+        const rq1 = 4 * byColor;
+        for (let i = 0; i < 4; i++) {
+          const off = ROOK_OFFS[i];
+          let t = sq + off;
+          while ((t & 0x88) === 0) {
+            const p = board[t];
+            if (p !== 0) {
+              if (p === rq1 || p === qn) return true;
+              break;
+            }
+            t += off;
+          }
+        }
+        return false;
+      }
+
+      function encodeMove(from, to, captured, promo, flags) {
+        return from | (to << 7) | (captured << 14) | (promo << 18) | (flags << 21);
+      }
+
+      function generateMoves(capturesOnly) {
+        const moves = [];
+        const us = turn;
+        const them = -us;
+
+        for (let r = 0; r < 8; r++) {
+          for (let f = 0; f < 8; f++) {
+            const sq = (r << 4) | f;
+            const p = board[sq];
+            if (p === 0 || (us === 1 ? p < 0 : p > 0)) continue;
+            const type = Math.abs(p);
+
+            if (type === PAWN) {
+              const dir = us === 1 ? -16 : 16;
+              const startRank = us === 1 ? 6 : 1;
+              const promoRank = us === 1 ? 0 : 7;
+
+              // Forward push
+              if (!capturesOnly) {
+                const t1 = sq + dir;
+                if ((t1 & 0x88) === 0 && board[t1] === 0) {
+                  if ((t1 >> 4) === promoRank) {
+                    moves.push(encodeMove(sq, t1, 0, QUEEN, 0));
+                    moves.push(encodeMove(sq, t1, 0, KNIGHT, 0));
+                    moves.push(encodeMove(sq, t1, 0, ROOK, 0));
+                    moves.push(encodeMove(sq, t1, 0, BISHOP, 0));
+                  } else {
+                    moves.push(encodeMove(sq, t1, 0, 0, 0));
+                    if (r === startRank) {
+                      const t2 = sq + dir * 2;
+                      if (board[t2] === 0) {
+                        moves.push(encodeMove(sq, t2, 0, 0, FLAG_DOUBLE));
+                      }
+                    }
+                  }
+                }
+              }
+
+              // Captures
+              const capOffs = us === 1 ? [-17, -15] : [15, 17];
+              for (let i = 0; i < 2; i++) {
+                const tc = sq + capOffs[i];
+                if ((tc & 0x88) !== 0) continue;
+                const target = board[tc];
+                if (target !== 0 && (them === 1 ? target > 0 : target < 0)) {
+                  const capType = Math.abs(target);
+                  if ((tc >> 4) === promoRank) {
+                    moves.push(encodeMove(sq, tc, capType, QUEEN, 0));
+                    moves.push(encodeMove(sq, tc, capType, KNIGHT, 0));
+                    moves.push(encodeMove(sq, tc, capType, ROOK, 0));
+                    moves.push(encodeMove(sq, tc, capType, BISHOP, 0));
+                  } else {
+                    moves.push(encodeMove(sq, tc, capType, 0, 0));
+                  }
+                } else if (tc === ep) {
+                  moves.push(encodeMove(sq, tc, PAWN, 0, FLAG_EP));
+                }
+              }
+            } else if (type === KNIGHT) {
+              for (let i = 0; i < 8; i++) {
+                const t = sq + KNIGHT_OFFS[i];
+                if ((t & 0x88) !== 0) continue;
+                const target = board[t];
+                if (target === 0) {
+                  if (!capturesOnly) moves.push(encodeMove(sq, t, 0, 0, 0));
+                } else if (them === 1 ? target > 0 : target < 0) {
+                  moves.push(encodeMove(sq, t, Math.abs(target), 0, 0));
+                }
+              }
+            } else if (type === KING) {
+              for (let i = 0; i < 8; i++) {
+                const t = sq + KING_OFFS[i];
+                if ((t & 0x88) !== 0) continue;
+                const target = board[t];
+                if (target === 0) {
+                  if (!capturesOnly) moves.push(encodeMove(sq, t, 0, 0, 0));
+                } else if (them === 1 ? target > 0 : target < 0) {
+                  moves.push(encodeMove(sq, t, Math.abs(target), 0, 0));
+                }
+              }
+              // Castling
+              if (!capturesOnly) {
+                if (us === 1 && sq === 116) {
+                  if ((castling & 1) && board[117] === 0 && board[118] === 0 && board[119] === ROOK) {
+                    if (!isSquareAttacked(116, -1) && !isSquareAttacked(117, -1) && !isSquareAttacked(118, -1)) {
+                      moves.push(encodeMove(116, 118, 0, 0, FLAG_CASTLE));
+                    }
+                  }
+                  if ((castling & 2) && board[115] === 0 && board[114] === 0 && board[113] === 0 && board[112] === ROOK) {
+                    if (!isSquareAttacked(116, -1) && !isSquareAttacked(115, -1) && !isSquareAttacked(114, -1)) {
+                      moves.push(encodeMove(116, 114, 0, 0, FLAG_CASTLE));
+                    }
+                  }
+                } else if (us === -1 && sq === 4) {
+                  if ((castling & 4) && board[5] === 0 && board[6] === 0 && board[7] === -ROOK) {
+                    if (!isSquareAttacked(4, 1) && !isSquareAttacked(5, 1) && !isSquareAttacked(6, 1)) {
+                      moves.push(encodeMove(4, 6, 0, 0, FLAG_CASTLE));
+                    }
+                  }
+                  if ((castling & 8) && board[3] === 0 && board[2] === 0 && board[1] === 0 && board[0] === -ROOK) {
+                    if (!isSquareAttacked(4, 1) && !isSquareAttacked(3, 1) && !isSquareAttacked(2, 1)) {
+                      moves.push(encodeMove(4, 2, 0, 0, FLAG_CASTLE));
+                    }
+                  }
+                }
+              }
+            } else {
+              // Sliding pieces: Bishop, Rook, Queen
+              const dirs = type === BISHOP ? BISHOP_OFFS : (type === ROOK ? ROOK_OFFS : KING_OFFS);
+              for (let i = 0; i < dirs.length; i++) {
+                const off = dirs[i];
+                let t = sq + off;
+                while ((t & 0x88) === 0) {
+                  const target = board[t];
+                  if (target === 0) {
+                    if (!capturesOnly) moves.push(encodeMove(sq, t, 0, 0, 0));
+                  } else {
+                    if (them === 1 ? target > 0 : target < 0) {
+                      moves.push(encodeMove(sq, t, Math.abs(target), 0, 0));
+                    }
+                    break;
+                  }
+                  t += off;
+                }
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      // Undo stack
+      const MAX_PLY = 64;
+      const undoCastling = new Uint8Array(MAX_PLY);
+      const undoEp = new Int16Array(MAX_PLY);
+      const undoHalfMoves = new Uint16Array(MAX_PLY);
+      const undoHashLo = new Uint32Array(MAX_PLY);
+      const undoHashHi = new Uint32Array(MAX_PLY);
+      const undoCapturedPiece = new Int8Array(MAX_PLY);
+      let ply = 0;
+
+      function makeMove(m) {
+        const from = m & 0x7f;
+        const to = (m >> 7) & 0x7f;
+        const promo = (m >> 18) & 0x7;
+        const flags = (m >> 21) & 0x7;
+
+        const moving = board[from];
+        const target = board[to];
+
+        undoCastling[ply] = castling;
+        undoEp[ply] = ep;
+        undoHalfMoves[ply] = halfMoves;
+        undoHashLo[ply] = hashLo;
+        undoHashHi[ply] = hashHi;
+        undoCapturedPiece[ply] = target;
+        ply++;
+
+        let lo = hashLo, hi = hashHi;
+        // XOR out old castling & ep & turn
+        lo ^= Z_CASTLE_LO[castling]; hi ^= Z_CASTLE_HI[castling];
+        const oldEpIdx = ep === -1 ? 128 : ep;
+        lo ^= Z_EP_LO[oldEpIdx]; hi ^= Z_EP_HI[oldEpIdx];
+        lo ^= Z_TURN_LO; hi ^= Z_TURN_HI;
+
+        // Remove moving piece from `from`
+        const mIdx = (moving + 6) * 128 + from;
+        lo ^= Z_PIECE_LO[mIdx]; hi ^= Z_PIECE_HI[mIdx];
+        board[from] = 0;
+
+        // Remove captured piece if normal capture
+        if (target !== 0) {
+          const tIdx = (target + 6) * 128 + to;
+          lo ^= Z_PIECE_LO[tIdx]; hi ^= Z_PIECE_HI[tIdx];
+        }
+
+        // Handle EP capture
+        if (flags === FLAG_EP) {
+          const capSq = turn === 1 ? (to + 16) : (to - 16);
+          const capPawn = board[capSq];
+          const cIdx = (capPawn + 6) * 128 + capSq;
+          lo ^= Z_PIECE_LO[cIdx]; hi ^= Z_PIECE_HI[cIdx];
+          board[capSq] = 0;
+        }
+
+        // Place piece at `to`
+        const placed = promo !== 0 ? (promo * turn) : moving;
+        board[to] = placed;
+        const pIdx = (placed + 6) * 128 + to;
+        lo ^= Z_PIECE_LO[pIdx]; hi ^= Z_PIECE_HI[pIdx];
+
+        // Handle Castle rook move
+        if (flags === FLAG_CASTLE) {
+          let rFrom, rTo;
+          if (to === 118) { rFrom = 119; rTo = 117; }
+          else if (to === 114) { rFrom = 112; rTo = 115; }
+          else if (to === 6) { rFrom = 7; rTo = 5; }
+          else { rFrom = 0; rTo = 3; }
+          const rook = board[rFrom];
+          board[rFrom] = 0;
+          board[rTo] = rook;
+          const rfIdx = (rook + 6) * 128 + rFrom;
+          const rtIdx = (rook + 6) * 128 + rTo;
+          lo ^= Z_PIECE_LO[rfIdx] ^ Z_PIECE_LO[rtIdx];
+          hi ^= Z_PIECE_HI[rfIdx] ^ Z_PIECE_HI[rtIdx];
+        }
+
+        // Update King Square
+        if (moving === KING) wKingSq = to;
+        else if (moving === -KING) bKingSq = to;
+
+        // Update castling rights & EP square
+        castling &= CASTLE_MASK[from] & CASTLE_MASK[to];
+        ep = flags === FLAG_DOUBLE ? (turn === 1 ? (from - 16) : (from + 16)) : -1;
+
+        if (Math.abs(moving) === PAWN || target !== 0 || flags === FLAG_EP) halfMoves = 0;
+        else halfMoves++;
+
+        lo ^= Z_CASTLE_LO[castling]; hi ^= Z_CASTLE_HI[castling];
+        const newEpIdx = ep === -1 ? 128 : ep;
+        lo ^= Z_EP_LO[newEpIdx]; hi ^= Z_EP_HI[newEpIdx];
+
+        hashLo = lo >>> 0;
+        hashHi = hi >>> 0;
+        turn = -turn;
+
+        // Check legality (our king cannot be left in check)
+        const kingSq = turn === -1 ? wKingSq : bKingSq;
+        if (isSquareAttacked(kingSq, turn)) {
+          unmakeMove(m);
+          return false;
+        }
+        return true;
+      }
+
+      function unmakeMove(m) {
+        ply--;
+        turn = -turn;
+        castling = undoCastling[ply];
+        ep = undoEp[ply];
+        halfMoves = undoHalfMoves[ply];
+        hashLo = undoHashLo[ply];
+        hashHi = undoHashHi[ply];
+        const captured = undoCapturedPiece[ply];
+
+        const from = m & 0x7f;
+        const to = (m >> 7) & 0x7f;
+        const promo = (m >> 18) & 0x7;
+        const flags = (m >> 21) & 0x7;
+
+        const moved = promo !== 0 ? (PAWN * turn) : board[to];
+        board[from] = moved;
+        board[to] = captured;
+
+        if (moved === KING) wKingSq = from;
+        else if (moved === -KING) bKingSq = from;
+
+        if (flags === FLAG_EP) {
+          const capSq = turn === 1 ? (to + 16) : (to - 16);
+          board[capSq] = -PAWN * turn;
+        } else if (flags === FLAG_CASTLE) {
+          let rFrom, rTo;
+          if (to === 118) { rFrom = 119; rTo = 117; }
+          else if (to === 114) { rFrom = 112; rTo = 115; }
+          else if (to === 6) { rFrom = 7; rTo = 5; }
+          else { rFrom = 0; rTo = 3; }
+          board[rFrom] = board[rTo];
+          board[rTo] = 0;
         }
       }
 
-      function minimax(game, depth, alpha, beta, maximizing, useQuiescence, deadline) {
-        if (deadline && performance.now() > deadline) {
-          return evaluateBoard(game);
-        }
-        if (game.game_over()) {
-          const base = evaluateBoard(game);
-          return base > 0 ? base + depth * 10 : (base < 0 ? base - depth * 10 : 0);
-        }
-        if (depth === 0) {
-          return useQuiescence
-            ? quiescence(game, alpha, beta, maximizing, 2)
-            : evaluateBoard(game);
+      // Tapered Middlegame / Endgame Positional Evaluation
+      const wPawnFiles = new Uint8Array(8);
+      const bPawnFiles = new Uint8Array(8);
+      const wPawnMaxRank = new Uint8Array(8); // closest to promotion (0..7, 0 is rank 8)
+      const bPawnMinRank = new Uint8Array(8); // closest to promotion (0..7, 7 is rank 1)
+
+      function evaluate() {
+        let mgWhite = 0, egWhite = 0;
+        let mgBlack = 0, egBlack = 0;
+        let phase = 0;
+        let wBishops = 0, bBishops = 0;
+
+        wPawnFiles.fill(0);
+        bPawnFiles.fill(0);
+        wPawnMaxRank.fill(7);
+        bPawnMinRank.fill(0);
+
+        for (let r = 0; r < 8; r++) {
+          for (let f = 0; f < 8; f++) {
+            const sq = (r << 4) | f;
+            const p = board[sq];
+            if (p === 0) continue;
+
+            const idx64 = (r << 3) | f;
+            if (p > 0) {
+              phase += PHASE_WEIGHT[p];
+              mgWhite += MG_VAL[p];
+              egWhite += EG_VAL[p];
+              if (p === PAWN) {
+                mgWhite += MG_PST[1][idx64];
+                egWhite += EG_PST[1][idx64];
+                wPawnFiles[f]++;
+                if (r < wPawnMaxRank[f]) wPawnMaxRank[f] = r;
+              } else if (p === KING) {
+                mgWhite += MG_PST[6][idx64];
+                egWhite += EG_PST[6][idx64];
+              } else {
+                const pstVal = MG_PST[p][idx64];
+                mgWhite += pstVal;
+                egWhite += pstVal;
+                if (p === BISHOP) wBishops++;
+              }
+            } else {
+              const ap = -p;
+              const flip64 = ((7 - r) << 3) | f;
+              phase += PHASE_WEIGHT[ap];
+              mgBlack += MG_VAL[ap];
+              egBlack += EG_VAL[ap];
+              if (ap === PAWN) {
+                mgBlack += MG_PST[1][flip64];
+                egBlack += EG_PST[1][flip64];
+                bPawnFiles[f]++;
+                if (r > bPawnMinRank[f]) bPawnMinRank[f] = r;
+              } else if (ap === KING) {
+                mgBlack += MG_PST[6][flip64];
+                egBlack += EG_PST[6][flip64];
+              } else {
+                const pstVal = MG_PST[ap][flip64];
+                mgBlack += pstVal;
+                egBlack += pstVal;
+                if (ap === BISHOP) bBishops++;
+              }
+            }
+          }
         }
 
-        const moves = orderMoves(game.moves({ verbose: true }));
-        if (maximizing) {
-          let maxEval = -Infinity;
-          for (const m of moves) {
-            game.move(m);
-            const ev = minimax(game, depth - 1, alpha, beta, false, useQuiescence, deadline);
-            game.undo();
-            if (ev > maxEval) maxEval = ev;
-            if (ev > alpha) alpha = ev;
-            if (beta <= alpha) break;
+        // Bishop pair bonus
+        if (wBishops >= 2) { mgWhite += 45; egWhite += 55; }
+        if (bBishops >= 2) { mgBlack += 45; egBlack += 55; }
+
+        // Pawn structure (doubled, isolated, passed) & Rook file bonuses
+        for (let f = 0; f < 8; f++) {
+          if (wPawnFiles[f] > 1) {
+            const pen = (wPawnFiles[f] - 1) * 18;
+            mgWhite -= pen; egWhite -= pen;
           }
-          return maxEval;
-        } else {
-          let minEval = Infinity;
-          for (const m of moves) {
-            game.move(m);
-            const ev = minimax(game, depth - 1, alpha, beta, true, useQuiescence, deadline);
-            game.undo();
-            if (ev < minEval) minEval = ev;
-            if (ev < beta) beta = ev;
-            if (beta <= alpha) break;
+          if (bPawnFiles[f] > 1) {
+            const pen = (bPawnFiles[f] - 1) * 18;
+            mgBlack -= pen; egBlack -= pen;
           }
-          return minEval;
+
+          if (wPawnFiles[f] > 0) {
+            const left = f > 0 ? wPawnFiles[f - 1] : 0;
+            const right = f < 7 ? wPawnFiles[f + 1] : 0;
+            if (left === 0 && right === 0) {
+              mgWhite -= 14; egWhite -= 18;
+            }
+            // Passed pawn check
+            const wr = wPawnMaxRank[f];
+            let blocked = false;
+            for (let af = Math.max(0, f - 1); af <= Math.min(7, f + 1); af++) {
+              if (bPawnFiles[af] > 0 && bPawnMinRank[af] < wr) {
+                // Check if any black pawn is ahead of wr
+                for (let rr = 1; rr < wr; rr++) {
+                  if (board[(rr << 4) | af] === -PAWN) { blocked = true; break; }
+                }
+              }
+              if (blocked) break;
+            }
+            if (!blocked) {
+              const adv = 7 - wr; // 1..6
+              mgWhite += adv * 8;
+              egWhite += adv * adv * 4;
+            }
+          }
+
+          if (bPawnFiles[f] > 0) {
+            const left = f > 0 ? bPawnFiles[f - 1] : 0;
+            const right = f < 7 ? bPawnFiles[f + 1] : 0;
+            if (left === 0 && right === 0) {
+              mgBlack -= 14; egBlack -= 18;
+            }
+            const br = bPawnMinRank[f];
+            let blocked = false;
+            for (let af = Math.max(0, f - 1); af <= Math.min(7, f + 1); af++) {
+              if (wPawnFiles[af] > 0 && wPawnMaxRank[af] > br) {
+                for (let rr = br + 1; rr < 7; rr++) {
+                  if (board[(rr << 4) | af] === PAWN) { blocked = true; break; }
+                }
+              }
+              if (blocked) break;
+            }
+            if (!blocked) {
+              const adv = br; // 1..6
+              mgBlack += adv * 8;
+              egBlack += adv * adv * 4;
+            }
+          }
+        }
+
+        // Rooks on open / semi-open files & King pawn shield
+        for (let r = 0; r < 8; r++) {
+          for (let f = 0; f < 8; f++) {
+            const p = board[(r << 4) | f];
+            if (p === ROOK) {
+              if (wPawnFiles[f] === 0) {
+                mgWhite += bPawnFiles[f] === 0 ? 24 : 12;
+                egWhite += bPawnFiles[f] === 0 ? 18 : 10;
+              }
+              if (r === 1) { mgWhite += 22; egWhite += 30; }
+            } else if (p === -ROOK) {
+              if (bPawnFiles[f] === 0) {
+                mgBlack += wPawnFiles[f] === 0 ? 24 : 12;
+                egBlack += wPawnFiles[f] === 0 ? 18 : 10;
+              }
+              if (r === 6) { mgBlack += 22; egBlack += 30; }
+            }
+          }
+        }
+
+        // King pawn shield in middlegame
+        const wkF = wKingSq & 7, wkR = wKingSq >> 4;
+        if (wkR === 7 && (wkF >= 5 || wkF <= 2)) {
+          for (let af = Math.max(0, wkF - 1); af <= Math.min(7, wkF + 1); af++) {
+            if (board[(6 << 4) | af] === PAWN) mgWhite += 14;
+            else if (board[(5 << 4) | af] === PAWN) mgWhite += 6;
+            else mgWhite -= 14;
+          }
+        }
+        const bkF = bKingSq & 7, bkR = bKingSq >> 4;
+        if (bkR === 0 && (bkF >= 5 || bkF <= 2)) {
+          for (let af = Math.max(0, bkF - 1); af <= Math.min(7, bkF + 1); af++) {
+            if (board[(1 << 4) | af] === -PAWN) mgBlack += 14;
+            else if (board[(2 << 4) | af] === -PAWN) mgBlack += 6;
+            else mgBlack -= 14;
+          }
+        }
+
+        if (phase > 24) phase = 24;
+        const mgScore = mgWhite - mgBlack;
+        let egScore = egWhite - egBlack;
+
+        // Endgame Mop-Up evaluation (drive losing king to corner when ahead)
+        if (phase <= 6) {
+          if (egScore >= 300) {
+            const distFromCenter = Math.abs(3.5 - bkF) + Math.abs(3.5 - bkR);
+            const kingsDist = Math.abs(wkF - bkF) + Math.abs(wkR - bkR);
+            egScore += Math.round(distFromCenter * 14 + (14 - kingsDist) * 6);
+          } else if (egScore <= -300) {
+            const distFromCenter = Math.abs(3.5 - wkF) + Math.abs(3.5 - wkR);
+            const kingsDist = Math.abs(wkF - bkF) + Math.abs(wkR - bkR);
+            egScore -= Math.round(distFromCenter * 14 + (14 - kingsDist) * 6);
+          }
+        }
+
+        const totalWhite = Math.round((mgScore * phase + egScore * (24 - phase)) / 24);
+        return turn === 1 ? totalWhite : -totalWhite;
+      }
+
+      // Move Ordering
+      const killer1 = new Int32Array(MAX_PLY);
+      const killer2 = new Int32Array(MAX_PLY);
+      const historyTable = new Int32Array(13 * 128);
+
+      function scoreMove(m, ttBest, searchPly) {
+        if (m === ttBest) return 1000000;
+        const cap = (m >> 14) & 0x7;
+        const promo = (m >> 18) & 0x7;
+        if (cap !== 0) {
+          const from = m & 0x7f;
+          const attacker = Math.abs(board[from]);
+          return 100000 + cap * 12 - attacker;
+        }
+        if (promo !== 0) return 90000 + promo * 10;
+        if (m === killer1[searchPly]) return 80000;
+        if (m === killer2[searchPly]) return 70000;
+        const from = m & 0x7f;
+        const to = (m >> 7) & 0x7f;
+        return historyTable[(board[from] + 6) * 128 + to];
+      }
+
+      function sortMoves(moves, ttBest, searchPly) {
+        const len = moves.length;
+        if (len <= 1) return;
+        const scores = new Int32Array(len);
+        for (let i = 0; i < len; i++) {
+          scores[i] = scoreMove(moves[i], ttBest, searchPly);
+        }
+        for (let i = 1; i < len; i++) {
+          const m = moves[i];
+          const s = scores[i];
+          let j = i - 1;
+          while (j >= 0 && scores[j] < s) {
+            moves[j + 1] = moves[j];
+            scores[j + 1] = scores[j];
+            j--;
+          }
+          moves[j + 1] = m;
+          scores[j + 1] = s;
         }
       }
 
-      function searchBest(fen, depth, useQuiescence, timeLimitMs, randomness) {
-        const clone = new Chess(fen);
-        const moves = orderMoves(clone.moves({ verbose: true }));
-        if (moves.length === 0) return { bestMove: null, bestScore: evaluateBoard(clone) };
+      let nodes = 0;
+      let deadline = 0;
+      let aborted = false;
 
-        const maximizing = clone.turn() === 'w';
-        const deadline = timeLimitMs ? performance.now() + timeLimitMs : null;
-        const scored = [];
-
-        for (const m of moves) {
-          clone.move(m);
-          const sc = minimax(clone, depth - 1, -Infinity, Infinity, !maximizing, useQuiescence, deadline);
-          clone.undo();
-          const jitter = randomness > 0 ? (Math.random() - 0.5) * randomness : 0;
-          scored.push({ move: m, rawScore: sc, sortScore: sc + jitter });
+      function quiescence(alpha, beta, qPly) {
+        nodes++;
+        if ((nodes & 2047) === 0 && deadline > 0 && performance.now() > deadline) {
+          aborted = true;
+          return 0;
         }
 
-        scored.sort((a, b) => maximizing ? b.sortScore - a.sortScore : a.sortScore - b.sortScore);
-        return { bestMove: scored[0].move, bestScore: scored[0].rawScore };
+        const standPat = evaluate();
+        if (standPat >= beta) return beta;
+        if (qPly >= 6) return standPat;
+        if (standPat > alpha) alpha = standPat;
+
+        const caps = generateMoves(true);
+        sortMoves(caps, 0, ply);
+
+        for (let i = 0; i < caps.length; i++) {
+          const m = caps[i];
+          const capType = (m >> 14) & 0x7;
+          const promo = (m >> 18) & 0x7;
+          // Delta pruning
+          if (promo === 0 && standPat + MG_VAL[capType] + 200 < alpha) continue;
+
+          if (!makeMove(m)) continue;
+          const score = -quiescence(-beta, -alpha, qPly + 1);
+          unmakeMove(m);
+
+          if (aborted) return 0;
+          if (score >= beta) return beta;
+          if (score > alpha) alpha = score;
+        }
+        return alpha;
       }
+
+      function alphaBeta(depth, alpha, beta, searchPly, useQuiescence) {
+        if (halfMoves >= 100) return 0;
+
+        const origAlpha = alpha;
+        const ttIdx = hashLo & TT_MASK;
+        let ttBest = 0;
+
+        if (ttFlag[ttIdx] !== 0 && ttHashHi[ttIdx] === hashHi) {
+          ttBest = ttMove[ttIdx];
+          if (ttDepth[ttIdx] >= depth && searchPly > 0) {
+            const sc = ttScore[ttIdx];
+            const fl = ttFlag[ttIdx];
+            if (fl === TT_EXACT) return sc;
+            if (fl === TT_ALPHA && sc <= alpha) return alpha;
+            if (fl === TT_BETA && sc >= beta) return beta;
+          }
+        }
+
+        const kingSq = turn === 1 ? wKingSq : bKingSq;
+        const inCheck = isSquareAttacked(kingSq, -turn);
+        if (inCheck && searchPly < 18) depth++;
+
+        if (depth <= 0) {
+          return useQuiescence ? quiescence(alpha, beta, 0) : evaluate();
+        }
+
+        nodes++;
+        if ((nodes & 2047) === 0 && deadline > 0 && performance.now() > deadline) {
+          aborted = true;
+          return 0;
+        }
+
+        const moves = generateMoves(false);
+        sortMoves(moves, ttBest, searchPly);
+
+        let legalCount = 0;
+        let bestScore = -Infinity;
+        let bestMove = 0;
+
+        for (let i = 0; i < moves.length; i++) {
+          const m = moves[i];
+          if (!makeMove(m)) continue;
+          legalCount++;
+
+          let score;
+          if (legalCount === 1) {
+            score = -alphaBeta(depth - 1, -beta, -alpha, searchPly + 1, useQuiescence);
+          } else {
+            // Principal Variation Search (Zero Window)
+            score = -alphaBeta(depth - 1, -alpha - 1, -alpha, searchPly + 1, useQuiescence);
+            if (!aborted && score > alpha && score < beta) {
+              score = -alphaBeta(depth - 1, -beta, -alpha, searchPly + 1, useQuiescence);
+            }
+          }
+          unmakeMove(m);
+
+          if (aborted) return 0;
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = m;
+          }
+          if (score > alpha) {
+            alpha = score;
+            if (alpha >= beta) {
+              const cap = (m >> 14) & 0x7;
+              if (cap === 0) {
+                if (killer1[searchPly] !== m) {
+                  killer2[searchPly] = killer1[searchPly];
+                  killer1[searchPly] = m;
+                }
+                const from = m & 0x7f;
+                const to = (m >> 7) & 0x7f;
+                historyTable[(board[from] + 6) * 128 + to] += depth * depth;
+              }
+              break;
+            }
+          }
+        }
+
+        if (legalCount === 0) {
+          return inCheck ? (-90000 + searchPly * 100) : 0;
+        }
+
+        // Store in TT
+        ttHashHi[ttIdx] = hashHi;
+        ttDepth[ttIdx] = depth;
+        ttScore[ttIdx] = bestScore;
+        ttMove[ttIdx] = bestMove;
+        ttFlag[ttIdx] = bestScore <= origAlpha ? TT_ALPHA : (bestScore >= beta ? TT_BETA : TT_EXACT);
+
+        return bestScore;
+      }
+
+      function moveToObj(m) {
+        if (!m) return null;
+        const from = sqToAlgebraic(m & 0x7f);
+        const to = sqToAlgebraic((m >> 7) & 0x7f);
+        const promo = (m >> 18) & 0x7;
+        const promoMap = { 2: 'n', 3: 'b', 4: 'r', 5: 'q' };
+        const res = { from, to };
+        if (promo) res.promotion = promoMap[promo];
+        return res;
+      }
+
+      function searchBest(fen, maxDepth, useQuiescence, timeLimitMs, randomness, useBook = true, blunderChance = 0) {
+        loadFen(fen);
+        ply = 0;
+
+        const rawMoves = generateMoves(false);
+        const legalMoves = [];
+        for (let i = 0; i < rawMoves.length; i++) {
+          if (makeMove(rawMoves[i])) {
+            unmakeMove(rawMoves[i]);
+            legalMoves.push(rawMoves[i]);
+          }
+        }
+
+        // 1. Opening book lookup (verified against legalMoves)
+        if (useBook && randomness <= 20 && legalMoves.length > 0) {
+          const bookKey = fen.split(' ').slice(0, 2).join(' ');
+          const bookMoves = OPENING_BOOK[bookKey];
+          if (bookMoves && bookMoves.length > 0) {
+            const validBook = bookMoves.filter(uci => legalMoves.some(lm => {
+              const obj = moveToObj(lm);
+              return obj.from === uci.slice(0, 2) && obj.to === uci.slice(2, 4) && (obj.promotion || '') === (uci[4] || '');
+            }));
+            if (validBook.length > 0) {
+              const pick = validBook[Math.floor(Math.random() * validBook.length)];
+              return {
+                bestMove: { from: pick.slice(0, 2), to: pick.slice(2, 4), promotion: pick[4] || undefined },
+                bestScore: turn === 1 ? 25 : -25
+              };
+            }
+          }
+        }
+        if (legalMoves.length === 0) {
+          const kingSq = turn === 1 ? wKingSq : bKingSq;
+          const inChk = isSquareAttacked(kingSq, -turn);
+          const sc = inChk ? -90000 : 0;
+          return { bestMove: null, bestScore: turn === 1 ? sc : -sc };
+        }
+        if (legalMoves.length === 1 && randomness === 0) {
+          return { bestMove: moveToObj(legalMoves[0]), bestScore: turn === 1 ? evaluate() : -evaluate() };
+        }
+
+        // Intentional blunder simulation for beginner levels 1-3
+        if (blunderChance > 0 && Math.random() < blunderChance && legalMoves.length > 2) {
+          const randMove = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+          return { bestMove: moveToObj(randMove), bestScore: 0 };
+        }
+
+        killer1.fill(0);
+        killer2.fill(0);
+        historyTable.fill(0);
+        nodes = 0;
+        aborted = false;
+        deadline = timeLimitMs ? (performance.now() + timeLimitMs) : 0;
+
+        let bestOverallMove = legalMoves[0];
+        let bestOverallScore = 0;
+
+        // Iterative Deepening
+        for (let d = 1; d <= maxDepth; d++) {
+          let alpha = -Infinity;
+          let beta = Infinity;
+          let iterBestMove = bestOverallMove;
+          let iterBestScore = -Infinity;
+          const rootScored = [];
+
+          sortMoves(legalMoves, bestOverallMove, 0);
+
+          for (let i = 0; i < legalMoves.length; i++) {
+            const m = legalMoves[i];
+            makeMove(m);
+            let sc;
+            if (i === 0 || randomness > 0) {
+              sc = -alphaBeta(d - 1, -beta, -alpha, 1, useQuiescence);
+            } else {
+              sc = -alphaBeta(d - 1, -alpha - 1, -alpha, 1, useQuiescence);
+              if (!aborted && sc > alpha && sc < beta) {
+                sc = -alphaBeta(d - 1, -beta, -alpha, 1, useQuiescence);
+              }
+            }
+            unmakeMove(m);
+
+            if (aborted) break;
+
+            const jitter = randomness > 0 ? (Math.random() - 0.5) * randomness : 0;
+            rootScored.push({ move: m, raw: sc, sort: sc + jitter });
+
+            if (sc > iterBestScore) {
+              iterBestScore = sc;
+              iterBestMove = m;
+            }
+            if (randomness === 0 && sc > alpha) {
+              alpha = sc;
+            }
+          }
+
+          if (aborted && d > 1) {
+            break; // Keep the completed result from depth d-1
+          }
+
+          if (randomness > 0 && rootScored.length > 0) {
+            rootScored.sort((a, b) => b.sort - a.sort);
+            bestOverallMove = rootScored[0].move;
+            bestOverallScore = rootScored[0].raw;
+          } else {
+            bestOverallMove = iterBestMove;
+            bestOverallScore = iterBestScore;
+          }
+
+          // Stop early if forced checkmate found
+          if (Math.abs(bestOverallScore) >= 85000) break;
+        }
+
+        // Convert score to White's perspective for consistent UI/eval bar
+        const whitePerspectiveScore = turn === 1 ? bestOverallScore : -bestOverallScore;
+        return {
+          bestMove: moveToObj(bestOverallMove),
+          bestScore: whitePerspectiveScore
+        };
+      }
+
+      return { searchBest, clearTT };
+    }
+
+    // =========================================================================
+    // 2. WEB WORKER PRO AI + POZÁPASOVOU ANALÝZU (RYCHLÝ 0x88 ENGINE)
+    // =========================================================================
+    const FastEngineMain = createFastChessEngine();
+
+    const workerSource = `
+      importScripts('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js');
+      ${createFastChessEngine.toString()}
+      const engine = createFastChessEngine();
 
       self.onmessage = function(e) {
         const msg = e.data;
+        if (msg.type === 'ping') {
+          self.postMessage({ type: 'pong' });
+          return;
+        }
         if (msg.type === 'bestMove') {
-          const res = searchBest(msg.fen, msg.depth, msg.quiescence, msg.time, msg.rand);
+          const res = engine.searchBest(
+            msg.fen,
+            msg.depth,
+            msg.quiescence,
+            msg.time,
+            msg.rand,
+            msg.book !== false,
+            msg.blunder || 0
+          );
           self.postMessage({ type: 'bestMoveResult', sessionId: msg.sessionId, move: res.bestMove });
         } else if (msg.type === 'analyzeGame') {
           const temp = new Chess();
-          const history = msg.history; // pole verbose tahů
+          const history = msg.history;
           const results = [];
 
           for (let i = 0; i < history.length; i++) {
@@ -3083,12 +4021,15 @@
             const isWhite = played.color === 'w';
             const fenBefore = temp.fen();
 
-            // Najdeme nejlepší tah v této pozici (hloubka 3 + quiescence)
-            const bestInfo = searchBest(fenBefore, 3, true, 320, 0);
+            const bestInfo = engine.searchBest(fenBefore, 5, true, 240, 0, false, 0);
             const bestEval = bestInfo.bestScore;
-            const bestSan = bestInfo.bestMove ? bestInfo.bestMove.san : played.san;
+            let bestSan = played.san;
+            if (bestInfo.bestMove) {
+              const probe = new Chess(fenBefore);
+              const bm = probe.move(bestInfo.bestMove);
+              if (bm) bestSan = bm.san;
+            }
 
-            // Zahrajeme skutečně zahraný tah a ohodnotíme jej
             temp.move(played);
             let playedEval;
             if (temp.in_checkmate()) {
@@ -3096,16 +4037,15 @@
             } else if (temp.in_draw() || temp.in_stalemate()) {
               playedEval = 0;
             } else {
-              const afterSearch = searchBest(temp.fen(), 2, true, 220, 0);
+              const afterSearch = engine.searchBest(temp.fen(), 4, true, 160, 0, false, 0);
               playedEval = afterSearch.bestScore;
             }
 
-            // Ztráta v centipawnech z pohledu hráče na tahu
             const rawLoss = isWhite ? (bestEval - playedEval) : (playedEval - bestEval);
             const cpLoss = Math.max(0, Math.min(1000, rawLoss));
 
             let category = 'good';
-            if (played.san === bestSan || cpLoss <= 15) {
+            if (played.san === bestSan || cpLoss <= 18) {
               category = 'best';
             } else if (cpLoss >= 250) {
               category = 'blunder';
@@ -3134,188 +4074,14 @@
       };
     `;
 
-    // Univerzální AI engine (běží ve Web Workeru, a pokud jej iPad/Safari v offline režimu blokuje, přepne se plynule do hlavního vlákna)
     let aiWorker = null;
     let useMainThreadFallback = false;
 
-    const MainThreadChessAI = (() => {
-      const W_VALS = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-      const W_PST = {
-        p: [
-          [ 0,  0,  0,  0,  0,  0,  0,  0],
-          [50, 50, 50, 50, 50, 50, 50, 50],
-          [10, 10, 20, 30, 30, 20, 10, 10],
-          [ 5,  5, 10, 27, 27, 10,  5,  5],
-          [ 0,  0,  0, 24, 24,  0,  0,  0],
-          [ 5, -5,-10,  0,  0,-10, -5,  5],
-          [ 5, 10, 10,-22,-22, 10, 10,  5],
-          [ 0,  0,  0,  0,  0,  0,  0,  0]
-        ],
-        n: [
-          [-50,-40,-30,-30,-30,-30,-40,-50],
-          [-40,-20,  0,  0,  0,  0,-20,-40],
-          [-30,  0, 12, 16, 16, 12,  0,-30],
-          [-30,  5, 16, 22, 22, 16,  5,-30],
-          [-30,  0, 16, 22, 22, 16,  0,-30],
-          [-30,  5, 12, 16, 16, 12,  5,-30],
-          [-40,-20,  0,  5,  5,  0,-20,-40],
-          [-50,-40,-30,-30,-30,-30,-40,-50]
-        ],
-        b: [
-          [-20,-10,-10,-10,-10,-10,-10,-20],
-          [-10,  0,  0,  0,  0,  0,  0,-10],
-          [-10,  0,  8, 12, 12,  8,  0,-10],
-          [-10,  6,  6, 12, 12,  6,  6,-10],
-          [-10,  0, 12, 12, 12, 12,  0,-10],
-          [-10, 10, 10, 10, 10, 10, 10,-10],
-          [-10,  6,  0,  0,  0,  0,  6,-10],
-          [-20,-10,-10,-10,-10,-10,-10,-20]
-        ],
-        r: [
-          [ 0,  0,  0,  0,  0,  0,  0,  0],
-          [ 6, 12, 12, 12, 12, 12, 12,  6],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [-5,  0,  0,  0,  0,  0,  0, -5],
-          [ 0,  0,  0,  6,  6,  0,  0,  0]
-        ],
-        q: [
-          [-20,-10,-10, -5, -5,-10,-10,-20],
-          [-10,  0,  0,  0,  0,  0,  0,-10],
-          [-10,  0,  5,  5,  5,  5,  0,-10],
-          [ -5,  0,  5,  5,  5,  5,  0, -5],
-          [  0,  0,  5,  5,  5,  5,  0, -5],
-          [-10,  5,  5,  5,  5,  5,  0,-10],
-          [-10,  0,  5,  0,  0,  0,  0,-10],
-          [-20,-10,-10, -5, -5,-10,-10,-20]
-        ],
-        k: [
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-30,-40,-40,-50,-50,-40,-40,-30],
-          [-20,-30,-30,-40,-40,-30,-30,-20],
-          [-10,-20,-20,-20,-20,-20,-20,-10],
-          [ 20, 20,  0,  0,  0,  0, 20, 20],
-          [ 20, 30, 10,  0,  0, 10, 30, 20]
-        ]
-      };
-
-      function evalB(game) {
-        if (game.in_checkmate()) return game.turn() === 'w' ? -99999 : 99999;
-        if (game.in_draw() || game.in_stalemate()) return 0;
-        const board = game.board();
-        let score = 0;
-        for (let r = 0; r < 8; r++) {
-          for (let c = 0; c < 8; c++) {
-            const p = board[r][c];
-            if (!p) continue;
-            const pstRow = p.color === 'w' ? r : (7 - r);
-            const val = W_VALS[p.type] + W_PST[p.type][pstRow][c];
-            score += (p.color === 'w' ? val : -val);
-          }
-        }
-        return score;
-      }
-
-      function ordM(moves) {
-        return moves.sort((a, b) => {
-          let sa = 0, sb = 0;
-          if (a.captured) sa += 10 * W_VALS[a.captured] - W_VALS[a.piece];
-          if (b.captured) sb += 10 * W_VALS[b.captured] - W_VALS[b.piece];
-          if (a.promotion) sa += W_VALS[a.promotion];
-          if (b.promotion) sb += W_VALS[b.promotion];
-          if (a.san.includes('+')) sa += 45;
-          if (b.san.includes('+')) sb += 45;
-          return sb - sa;
-        });
-      }
-
-      function qSearch(game, alpha, beta, maximizing, qDepth) {
-        const standPat = evalB(game);
-        if (qDepth <= 0) return standPat;
-        if (maximizing) {
-          if (standPat >= beta) return beta;
-          if (alpha < standPat) alpha = standPat;
-          const caps = ordM(game.moves({ verbose: true }).filter(m => m.captured || m.promotion));
-          for (const m of caps) {
-            game.move(m);
-            const score = qSearch(game, alpha, beta, false, qDepth - 1);
-            game.undo();
-            if (score >= beta) return beta;
-            if (score > alpha) alpha = score;
-          }
-          return alpha;
-        } else {
-          if (standPat <= alpha) return alpha;
-          if (beta > standPat) beta = standPat;
-          const caps = ordM(game.moves({ verbose: true }).filter(m => m.captured || m.promotion));
-          for (const m of caps) {
-            game.move(m);
-            const score = qSearch(game, alpha, beta, true, qDepth - 1);
-            game.undo();
-            if (score <= alpha) return alpha;
-            if (score < beta) beta = score;
-          }
-          return beta;
-        }
-      }
-
-      function abSearch(game, depth, alpha, beta, maximizing, useQ, deadline) {
-        if (deadline && performance.now() > deadline) return evalB(game);
-        if (game.game_over()) {
-          const base = evalB(game);
-          return base > 0 ? base + depth * 10 : (base < 0 ? base - depth * 10 : 0);
-        }
-        if (depth === 0) return useQ ? qSearch(game, alpha, beta, maximizing, 2) : evalB(game);
-
-        const moves = ordM(game.moves({ verbose: true }));
-        if (maximizing) {
-          let maxEval = -Infinity;
-          for (const m of moves) {
-            game.move(m);
-            const ev = abSearch(game, depth - 1, alpha, beta, false, useQ, deadline);
-            game.undo();
-            if (ev > maxEval) maxEval = ev;
-            if (ev > alpha) alpha = ev;
-            if (beta <= alpha) break;
-          }
-          return maxEval;
-        } else {
-          let minEval = Infinity;
-          for (const m of moves) {
-            game.move(m);
-            const ev = abSearch(game, depth - 1, alpha, beta, true, useQ, deadline);
-            game.undo();
-            if (ev < minEval) minEval = ev;
-            if (ev < beta) beta = ev;
-            if (beta <= alpha) break;
-          }
-          return minEval;
-        }
-      }
-
-      function searchBest(fen, depth, useQ, timeLimitMs, randomness) {
-        const clone = new Chess(fen);
-        const moves = ordM(clone.moves({ verbose: true }));
-        if (moves.length === 0) return { bestMove: null, bestScore: evalB(clone) };
-        const maximizing = clone.turn() === 'w';
-        const deadline = timeLimitMs ? performance.now() + timeLimitMs : null;
-        const scored = [];
-        for (const m of moves) {
-          clone.move(m);
-          const sc = abSearch(clone, depth - 1, -Infinity, Infinity, !maximizing, useQ, deadline);
-          clone.undo();
-          const jitter = randomness > 0 ? (Math.random() - 0.5) * randomness : 0;
-          scored.push({ move: m, rawScore: sc, sortScore: sc + jitter });
-        }
-        scored.sort((a, b) => maximizing ? b.sortScore - a.sortScore : a.sortScore - b.sortScore);
-        return { bestMove: scored[0].move, bestScore: scored[0].rawScore };
-      }
-
-      async function analyzeGameAsync(history, onProgress) {
+    const MainThreadChessAI = {
+      searchBest(fen, depth, useQ, timeLimitMs, randomness, useBook = true, blunderChance = 0) {
+        return FastEngineMain.searchBest(fen, depth, useQ, timeLimitMs, randomness, useBook, blunderChance);
+      },
+      async analyzeGameAsync(history, onProgress) {
         const temp = new Chess();
         const results = [];
         for (let i = 0; i < history.length; i++) {
@@ -3323,9 +4089,14 @@
           const isWhite = played.color === 'w';
           const fenBefore = temp.fen();
 
-          const bestInfo = searchBest(fenBefore, 3, true, 260, 0);
+          const bestInfo = FastEngineMain.searchBest(fenBefore, 5, true, 200, 0, false, 0);
           const bestEval = bestInfo.bestScore;
-          const bestSan = bestInfo.bestMove ? bestInfo.bestMove.san : played.san;
+          let bestSan = played.san;
+          if (bestInfo.bestMove) {
+            const probe = new Chess(fenBefore);
+            const bm = probe.move(bestInfo.bestMove);
+            if (bm) bestSan = bm.san;
+          }
 
           temp.move(played);
           let playedEval;
@@ -3334,7 +4105,7 @@
           } else if (temp.in_draw() || temp.in_stalemate()) {
             playedEval = 0;
           } else {
-            const afterSearch = searchBest(temp.fen(), 2, true, 180, 0);
+            const afterSearch = FastEngineMain.searchBest(temp.fen(), 4, true, 140, 0, false, 0);
             playedEval = afterSearch.bestScore;
           }
 
@@ -3342,7 +4113,7 @@
           const cpLoss = Math.max(0, Math.min(1000, rawLoss));
 
           let category = 'good';
-          if (played.san === bestSan || cpLoss <= 15) category = 'best';
+          if (played.san === bestSan || cpLoss <= 18) category = 'best';
           else if (cpLoss >= 250) category = 'blunder';
           else if (cpLoss >= 110) category = 'mistake';
           else if (cpLoss >= 50) category = 'inaccuracy';
@@ -3359,18 +4130,13 @@
           });
 
           if (onProgress) onProgress(i + 1, history.length);
-          await new Promise(r => setTimeout(r, 12));
+          await new Promise(r => setTimeout(r, 10));
         }
         return results;
       }
-
-      return { searchBest, analyzeGameAsync };
-    })();
+    };
 
     function initAiWorker() {
-      if (window.location.protocol === 'file:') {
-        // V Safari na iPadu/iPhonu může importScripts uvnitř Blob Workeru na file:// selhat až asynchronně
-      }
       try {
         const blob = new Blob([workerSource], { type: 'application/javascript' });
         const w = new Worker(URL.createObjectURL(blob));
@@ -3386,9 +4152,20 @@
         return null;
       }
     }
+    let workerVerified = false;
     aiWorker = initAiWorker();
     if (!aiWorker) {
       useMainThreadFallback = true;
+    } else {
+      aiWorker.postMessage({ type: 'ping' });
+      setTimeout(() => {
+        if (!workerVerified && aiWorker) {
+          useMainThreadFallback = true;
+          aiWorker = null;
+          const b = document.getElementById('engine-badge');
+          if (b) b.textContent = 'Offline AI';
+        }
+      }, 400);
     }
 
     // =========================================================================
@@ -3403,14 +4180,14 @@
     const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
     const DIFFICULTY_INFO = {
-      1: { short: '~600 ELO', depth: 1, rand: 240, quiescence: false, time: 200 },
-      2: { short: '~850 ELO', depth: 1, rand: 120, quiescence: false, time: 250 },
-      3: { short: '~1100 ELO', depth: 2, rand: 65, quiescence: false, time: 400 },
-      4: { short: '~1350 ELO', depth: 2, rand: 22, quiescence: false, time: 500 },
-      5: { short: '~1600 ELO', depth: 2, rand: 6, quiescence: true, time: 750 },
-      6: { short: '~1850 ELO', depth: 3, rand: 4, quiescence: true, time: 1000 },
-      7: { short: '~2100 ELO', depth: 3, rand: 0, quiescence: true, time: 1400 },
-      8: { short: '~2350+ ELO', depth: 4, rand: 0, quiescence: true, time: 2000 }
+      1: { short: '~600 ELO', depth: 1, rand: 260, quiescence: false, time: 150, book: false, blunder: 0.28 },
+      2: { short: '~850 ELO', depth: 1, rand: 140, quiescence: false, time: 200, book: false, blunder: 0.12 },
+      3: { short: '~1100 ELO', depth: 2, rand: 75, quiescence: false, time: 300, book: false, blunder: 0.04 },
+      4: { short: '~1400 ELO', depth: 2, rand: 35, quiescence: true, time: 450, book: true, blunder: 0 },
+      5: { short: '~1700 ELO', depth: 3, rand: 14, quiescence: true, time: 650, book: true, blunder: 0 },
+      6: { short: '~1950 ELO', depth: 5, rand: 4, quiescence: true, time: 1100, book: true, blunder: 0 },
+      7: { short: '~2200 ELO', depth: 6, rand: 0, quiescence: true, time: 1700, book: true, blunder: 0 },
+      8: { short: '~2450+ ELO', depth: 8, rand: 0, quiescence: true, time: 2500, book: true, blunder: 0 }
     };
 
     let chess = new Chess();
@@ -4341,21 +5118,15 @@
         if (clone.in_checkmate()) {
           score = isWhite ? 99999 : -99999;
           isMateForUs = true;
+        } else if (clone.in_draw() || clone.in_stalemate()) {
+          score = 0;
         } else {
-          const oppMoves = orderMoves(clone.moves({ verbose: true }));
-          let bestOppEval = isWhite ? Infinity : -Infinity;
-
-          for (const om of oppMoves) {
-            clone.move(om);
-            const ev = quiescence(clone, -Infinity, Infinity, isWhite, 2);
-            clone.undo();
-
-            if (isWhite ? (ev < bestOppEval) : (ev > bestOppEval)) {
-              bestOppEval = ev;
-              oppBestReply = om;
-            }
+          const deepRes = FastEngineMain.searchBest(clone.fen(), 4, true, 45, 0, false, 0);
+          score = deepRes.bestScore;
+          if (deepRes.bestMove) {
+            oppBestReply = clone.move(deepRes.bestMove);
+            if (oppBestReply) clone.undo();
           }
-          score = oppMoves.length === 0 ? 0 : bestOppEval;
         }
 
         const oppAttacksAfter = getAttackedSquaresByColor(clone, oppColor);
@@ -5415,7 +6186,16 @@
         return;
       }
 
-      const executed = chess.move(bestMove);
+      let executed = chess.move(bestMove);
+      if (!executed) {
+        const legalFallback = chess.moves({ verbose: true });
+        if (legalFallback.length > 0) executed = chess.move(legalFallback[0]);
+      }
+      if (!executed) {
+        isAiThinking = false;
+        updateUI();
+        return;
+      }
       isAiThinking = false;
 
       if (!clockStarted && baseTimeSec > 0) {
@@ -5436,6 +6216,10 @@
     if (aiWorker) {
       aiWorker.onmessage = async function(e) {
         const msg = e.data;
+        if (msg.type === 'pong') {
+          workerVerified = true;
+          return;
+        }
         if (msg.type === 'bestMoveResult') {
           await handleComputedAiMove(msg.sessionId, msg.move);
         } else if (msg.type === 'analysisProgress') {
@@ -5459,17 +6243,17 @@
       const fenSnap = chess.fen();
 
       if (aiWorker && !useMainThreadFallback) {
-        // Pojistka: pokud Safari na iPadu tiše zablokuje importScripts ve Workeru, do 450 ms převezme výpočet hlavní vlákno
+        // Pojistka: pokud Safari na iPadu tiše zablokuje importScripts ve Workeru, převezme výpočet hlavní vlákno
         workerWatchdog = setTimeout(() => {
           if (isAiThinking && mySession === gameSessionId && !gameEnded) {
             useMainThreadFallback = true;
             aiWorker = null;
             const b = document.getElementById('engine-badge');
             if (b) b.textContent = 'Offline AI';
-            const res = MainThreadChessAI.searchBest(fenSnap, cfg.depth, cfg.quiescence, cfg.time, cfg.rand);
+            const res = MainThreadChessAI.searchBest(fenSnap, cfg.depth, cfg.quiescence, cfg.time, cfg.rand, cfg.book, cfg.blunder);
             handleComputedAiMove(mySession, res.bestMove);
           }
-        }, 450);
+        }, cfg.time + 700);
 
         aiWorker.postMessage({
           type: 'bestMove',
@@ -5478,11 +6262,13 @@
           depth: cfg.depth,
           quiescence: cfg.quiescence,
           time: cfg.time,
-          rand: cfg.rand
+          rand: cfg.rand,
+          book: cfg.book,
+          blunder: cfg.blunder
         });
       } else {
         await new Promise(r => setTimeout(r, 30));
-        const res = MainThreadChessAI.searchBest(fenSnap, cfg.depth, cfg.quiescence, cfg.time, cfg.rand);
+        const res = MainThreadChessAI.searchBest(fenSnap, cfg.depth, cfg.quiescence, cfg.time, cfg.rand, cfg.book, cfg.blunder);
         await handleComputedAiMove(mySession, res.bestMove);
       }
     }
