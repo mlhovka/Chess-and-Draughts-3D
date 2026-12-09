@@ -841,20 +841,109 @@
     .modal-card h2 { font-size: 18px; }
     .modal-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
 
-    @media (max-width: 950px) {
-      body { flex-direction: column; }
-      #eval-bar-wrap { width: 100%; height: 22px; flex-direction: row; border-right: none; border-bottom: 1px solid var(--panel-border); }
-      #eval-fill-black { height: 100%; width: 50%; }
-      #eval-midline { top: 0; bottom: 0; left: 50%; right: auto; width: 2px; height: 100%; transform: translateX(-50%); }
-      #eval-score-top { top: 50%; left: 8px; transform: translateY(-50%); }
-      #eval-score-bottom { top: 50%; right: 8px; left: auto; bottom: auto; transform: translateY(-50%); }
-      #viewport-wrap { height: 54vh; }
-      #sidebar { width: 100%; height: 46vh; border-left: none; border-top: 1px solid var(--panel-border); }
-      .hud-bar { left: 8px; right: 8px; }
-      .player-card { padding: 6px 10px; gap: 8px; }
-      .clock-box { font-size: 15px; padding: 4px 8px; min-width: 66px; }
+    /* Tlačítko Menu & zavírání šuplíku (na PC/Mac skryté) */
+    #btn-menu-toggle {
+      display: none;
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--accent);
+      color: #93c5fd;
+      font-weight: 700;
+    }
+    #btn-close-sidebar {
+      display: none;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(3px);
+      z-index: 35;
+    }
+    #drawer-backdrop.open { display: block; }
+
+    /* Vysouvací šuplík pro iPad (na šířku i výšku) a iPhone / dotyková zařízení */
+    @media (max-width: 1366px) and (hover: none) and (pointer: coarse), (max-width: 1024px) {
+      #btn-menu-toggle { display: flex; }
+      #btn-close-sidebar { display: inline-flex; align-items: center; gap: 4px; }
+
+      #viewport-wrap {
+        width: 100%;
+        height: 100%;
+      }
+
+      #sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(400px, 88vw);
+        height: 100dvh;
+        z-index: 40;
+        transform: translateX(104%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: -14px 0 36px rgba(0, 0, 0, 0.65);
+      }
+      #sidebar.drawer-open {
+        transform: translateX(0);
+      }
+
+      .hud-bar { left: 10px; right: 10px; gap: 8px; }
+      .hud-top { top: 10px; align-items: flex-start; }
+      .hud-bottom { bottom: 10px; align-items: flex-end; }
+      .player-card { padding: 7px 10px; gap: 9px; }
+      .clock-box { font-size: 16px; padding: 4px 8px; min-width: 68px; }
       #status-pill { display: none; }
-      #touch-hint-banner { top: 62px; }
+      #touch-hint-banner { top: 64px; }
+    }
+
+    /* Extra kompaktní úprava pro iPhone a úzké displeje */
+    @media (max-width: 640px) {
+      #eval-bar-wrap { width: 20px; }
+      .eval-score-tag { font-size: 9px; padding: 1px 2px; }
+      .hud-bar { left: 6px; right: 6px; gap: 5px; }
+      .hud-top { top: 6px; }
+      .hud-bottom { bottom: 6px; }
+      .player-card {
+        padding: 5px 7px;
+        gap: 6px;
+        border-radius: 9px;
+      }
+      .player-avatar { width: 26px; height: 26px; font-size: 14px; border-radius: 6px; }
+      .player-meta { min-width: 68px; max-width: 112px; }
+      .player-name {
+        font-size: 11.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+      }
+      .captured-row { font-size: 11px; min-height: 14px; }
+      .clock-box { font-size: 13px; padding: 3px 6px; min-width: 50px; border-radius: 6px; }
+      .hud-actions { gap: 4px; max-width: 56%; }
+      .icon-btn {
+        padding: 6px 7px;
+        font-size: 11px;
+        border-radius: 8px;
+      }
+      #sidebar {
+        width: 100vw;
+        max-width: 100vw;
+        border-left: none;
+      }
+      #touch-hint-banner {
+        top: 52px;
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
     }
   </style>
 </head>
@@ -910,6 +999,7 @@
         <button class="icon-btn" id="btn-view-mode">📐 Pohled: 3D</button>
         <button class="icon-btn" id="btn-sound">🔊</button>
         <button class="icon-btn" id="btn-cam">🎥 Reset</button>
+        <button class="icon-btn" id="btn-menu-toggle">⚙️ Menu</button>
       </div>
     </div>
 
@@ -931,6 +1021,9 @@
     </div>
   </div>
 
+  <!-- Pozadí pod vysouvacím menu (mobil/tablet) -->
+  <div id="drawer-backdrop"></div>
+
   <!-- Pravý panel -->
   <aside id="sidebar">
     <div class="sidebar-header">
@@ -941,6 +1034,7 @@
           <option value="en">🌐 English</option>
         </select>
         <span class="badge" id="engine-badge">Hybrid AI</span>
+        <button id="btn-close-sidebar" aria-label="Zavřít">✕</button>
       </div>
     </div>
 
@@ -3052,10 +3146,18 @@
     // =========================================================================
     function getDesiredCameraPose() {
       const sign = playerColor === 'w' ? 1 : -1;
+      const isPortraitNarrow = window.innerWidth < window.innerHeight && window.innerWidth < 768;
+      const zoomScale = isPortraitNarrow ? 1.38 : 1.0;
       if (is2DView) {
-        return { pos: new THREE.Vector3(0, 12.6, 0.08 * sign), target: new THREE.Vector3(0, 0, 0) };
+        return {
+          pos: new THREE.Vector3(0, 12.6 * zoomScale, 0.08 * sign),
+          target: new THREE.Vector3(0, 0, 0)
+        };
       } else {
-        return { pos: new THREE.Vector3(0, 8.2, 8.6 * sign), target: new THREE.Vector3(0, 0.25, 0) };
+        return {
+          pos: new THREE.Vector3(0, 8.2 * zoomScale, 8.6 * zoomScale * sign),
+          target: new THREE.Vector3(0, 0.3, 0)
+        };
       }
     }
 
@@ -3866,6 +3968,7 @@
       timeBlack = baseTimeSec;
       clockStarted = false;
 
+      closeMobileDrawer();
       document.getElementById('gameover-modal').classList.remove('open');
 
       rebuildPiecesFromState();
@@ -3894,6 +3997,7 @@
     });
     document.getElementById('btn-modal-analyze').addEventListener('click', () => {
       document.getElementById('gameover-modal').classList.remove('open');
+      openMobileDrawer();
       switchTab('tab-moves');
       startPostGameAnalysis();
     });
@@ -4012,6 +4116,24 @@
         applyColors();
       });
     });
+
+    // Ovládání vysouvacího menu (iPad / iPhone)
+    const sidebarEl = document.getElementById('sidebar');
+    const backdropEl = document.getElementById('drawer-backdrop');
+    function openMobileDrawer() {
+      sidebarEl.classList.add('drawer-open');
+      backdropEl.classList.add('open');
+    }
+    function closeMobileDrawer() {
+      sidebarEl.classList.remove('drawer-open');
+      backdropEl.classList.remove('open');
+    }
+    document.getElementById('btn-menu-toggle').addEventListener('click', () => {
+      if (sidebarEl.classList.contains('drawer-open')) closeMobileDrawer();
+      else openMobileDrawer();
+    });
+    document.getElementById('btn-close-sidebar').addEventListener('click', closeMobileDrawer);
+    backdropEl.addEventListener('click', closeMobileDrawer);
 
     window.addEventListener('resize', () => {
       const w = container.clientWidth;
