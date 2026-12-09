@@ -3721,11 +3721,12 @@
 
       let nodes = 0;
       let deadline = 0;
+      let currentDeadline = 0;
       let aborted = false;
 
       function quiescence(alpha, beta, qPly) {
         nodes++;
-        if ((nodes & 2047) === 0 && deadline > 0 && performance.now() > deadline) {
+        if ((nodes & 2047) === 0 && currentDeadline > 0 && performance.now() > currentDeadline) {
           aborted = true;
           return 0;
         }
@@ -3766,7 +3767,9 @@
         if (ttFlag[ttIdx] !== 0 && ttHashHi[ttIdx] === hashHi) {
           ttBest = ttMove[ttIdx];
           if (ttDepth[ttIdx] >= depth && searchPly > 0) {
-            const sc = ttScore[ttIdx];
+            let sc = ttScore[ttIdx];
+            if (sc > 80000) sc -= searchPly * 100;
+            else if (sc < -80000) sc += searchPly * 100;
             const fl = ttFlag[ttIdx];
             if (fl === TT_EXACT) return sc;
             if (fl === TT_ALPHA && sc <= alpha) return alpha;
@@ -3783,7 +3786,7 @@
         }
 
         nodes++;
-        if ((nodes & 2047) === 0 && deadline > 0 && performance.now() > deadline) {
+        if ((nodes & 2047) === 0 && currentDeadline > 0 && performance.now() > currentDeadline) {
           aborted = true;
           return 0;
         }
@@ -3840,10 +3843,13 @@
           return inCheck ? (-90000 + searchPly * 100) : 0;
         }
 
-        // Store in TT
+        // Store in TT (normalize mate scores relative to root)
+        let storeScore = bestScore;
+        if (storeScore > 80000) storeScore += searchPly * 100;
+        else if (storeScore < -80000) storeScore -= searchPly * 100;
         ttHashHi[ttIdx] = hashHi;
         ttDepth[ttIdx] = depth;
-        ttScore[ttIdx] = bestScore;
+        ttScore[ttIdx] = storeScore;
         ttMove[ttIdx] = bestMove;
         ttFlag[ttIdx] = bestScore <= origAlpha ? TT_ALPHA : (bestScore >= beta ? TT_BETA : TT_EXACT);
 
@@ -3918,8 +3924,9 @@
         let bestOverallMove = legalMoves[0];
         let bestOverallScore = 0;
 
-        // Iterative Deepening
+        // Iterative Deepening (depth 1 is guaranteed to finish without time abort)
         for (let d = 1; d <= maxDepth; d++) {
+          currentDeadline = d === 1 ? 0 : deadline;
           let alpha = -Infinity;
           let beta = Infinity;
           let iterBestMove = bestOverallMove;
@@ -5121,7 +5128,7 @@
         } else if (clone.in_draw() || clone.in_stalemate()) {
           score = 0;
         } else {
-          const deepRes = FastEngineMain.searchBest(clone.fen(), 4, true, 45, 0, false, 0);
+          const deepRes = FastEngineMain.searchBest(clone.fen(), 4, true, 120, 0, false, 0);
           score = deepRes.bestScore;
           if (deepRes.bestMove) {
             oppBestReply = clone.move(deepRes.bestMove);
