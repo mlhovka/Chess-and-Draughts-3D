@@ -3779,7 +3779,7 @@
 
         const kingSq = turn === 1 ? wKingSq : bKingSq;
         const inCheck = isSquareAttacked(kingSq, -turn);
-        if (inCheck && searchPly < 18) depth++;
+        if (inCheck && searchPly < 20) depth++;
 
         if (depth <= 0) {
           return useQuiescence ? quiescence(alpha, beta, 0) : evaluate();
@@ -3789,6 +3789,33 @@
         if ((nodes & 2047) === 0 && currentDeadline > 0 && performance.now() > currentDeadline) {
           aborted = true;
           return 0;
+        }
+
+        // Null Move Pruning (pokud nejsme v šachu, nejedná se o kořen a máme dost materiálu)
+        if (!inCheck && searchPly > 0 && depth >= 3 && beta < 80000) {
+          let nonPawnMat = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let f = 0; f < 8; f++) {
+              const p = board[(r << 4) | f];
+              if (p !== 0 && (turn === 1 ? p > 1 && p < 6 : p < -1 && p > -6)) nonPawnMat++;
+            }
+          }
+          if (nonPawnMat >= 2) {
+            const savedEp = ep;
+            const oldEpIdx = ep === -1 ? 128 : ep;
+            hashLo = (hashLo ^ Z_EP_LO[oldEpIdx] ^ Z_EP_LO[128] ^ Z_TURN_LO) >>> 0;
+            hashHi = (hashHi ^ Z_EP_HI[oldEpIdx] ^ Z_EP_HI[128] ^ Z_TURN_HI) >>> 0;
+            ep = -1;
+            turn = -turn;
+            const R = depth >= 6 ? 3 : 2;
+            const nullScore = -alphaBeta(depth - 1 - R, -beta, -beta + 1, searchPly + 1, useQuiescence);
+            turn = -turn;
+            ep = savedEp;
+            hashLo = (hashLo ^ Z_EP_LO[oldEpIdx] ^ Z_EP_LO[128] ^ Z_TURN_LO) >>> 0;
+            hashHi = (hashHi ^ Z_EP_HI[oldEpIdx] ^ Z_EP_HI[128] ^ Z_TURN_HI) >>> 0;
+            if (aborted) return 0;
+            if (nullScore >= beta) return beta;
+          }
         }
 
         const moves = generateMoves(false);
@@ -3803,12 +3830,23 @@
           if (!makeMove(m)) continue;
           legalCount++;
 
+          const cap = (m >> 14) & 0x7;
+          const promo = (m >> 18) & 0x7;
+          const givesCheck = isSquareAttacked(turn === 1 ? wKingSq : bKingSq, -turn);
+
           let score;
           if (legalCount === 1) {
             score = -alphaBeta(depth - 1, -beta, -alpha, searchPly + 1, useQuiescence);
           } else {
-            // Principal Variation Search (Zero Window)
-            score = -alphaBeta(depth - 1, -alpha - 1, -alpha, searchPly + 1, useQuiescence);
+            // Late Move Reductions (LMR) pro klidné pozdní tahy
+            let reduction = 0;
+            if (depth >= 3 && legalCount >= 4 && !inCheck && !givesCheck && cap === 0 && promo === 0 && m !== killer1[searchPly] && m !== killer2[searchPly]) {
+              reduction = legalCount >= 10 && depth >= 5 ? 2 : 1;
+            }
+            score = -alphaBeta(depth - 1 - reduction, -alpha - 1, -alpha, searchPly + 1, useQuiescence);
+            if (!aborted && reduction > 0 && score > alpha) {
+              score = -alphaBeta(depth - 1, -alpha - 1, -alpha, searchPly + 1, useQuiescence);
+            }
             if (!aborted && score > alpha && score < beta) {
               score = -alphaBeta(depth - 1, -beta, -alpha, searchPly + 1, useQuiescence);
             }
@@ -3908,12 +3946,6 @@
           return { bestMove: moveToObj(legalMoves[0]), bestScore: turn === 1 ? evaluate() : -evaluate() };
         }
 
-        // Intentional blunder simulation for beginner levels 1-3
-        if (blunderChance > 0 && Math.random() < blunderChance && legalMoves.length > 2) {
-          const randMove = legalMoves[Math.floor(Math.random() * legalMoves.length)];
-          return { bestMove: moveToObj(randMove), bestScore: 0 };
-        }
-
         killer1.fill(0);
         killer2.fill(0);
         historyTable.fill(0);
@@ -3923,6 +3955,7 @@
 
         let bestOverallMove = legalMoves[0];
         let bestOverallScore = 0;
+        let finalRootScored = [];
 
         // Iterative Deepening (depth 1 is guaranteed to finish without time abort)
         for (let d = 1; d <= maxDepth; d++) {
@@ -3967,6 +4000,8 @@
             break; // Keep the completed result from depth d-1
           }
 
+          finalRootScored = rootScored;
+
           if (randomness > 0 && rootScored.length > 0) {
             rootScored.sort((a, b) => b.sort - a.sort);
             bestOverallMove = rootScored[0].move;
@@ -3980,11 +4015,28 @@
           if (Math.abs(bestOverallScore) >= 85000) break;
         }
 
+        // Přirozená chyba pro začátečnické úrovně (výběr z 2.–5. nejhoršího/suboptimálního tahu místo úplné náhody)
+        if (blunderChance > 0 && Math.random() < blunderChance && finalRootScored.length > 2) {
+          const sortedByRaw = [...finalRootScored].sort((a, b) => b.raw - a.raw);
+          const maxIdx = Math.min(sortedByRaw.length - 1, 5);
+          const pickIdx = 1 + Math.floor(Math.random() * maxIdx);
+          bestOverallMove = sortedByRaw[pickIdx].move;
+          bestOverallScore = sortedByRaw[pickIdx].raw;
+        }
+
         // Convert score to White's perspective for consistent UI/eval bar
         const whitePerspectiveScore = turn === 1 ? bestOverallScore : -bestOverallScore;
+        const rootMap = {};
+        for (const item of finalRootScored) {
+          const mo = moveToObj(item.move);
+          const key = mo.from + mo.to + (mo.promotion || '');
+          rootMap[key] = turn === 1 ? item.raw : -item.raw;
+        }
+
         return {
           bestMove: moveToObj(bestOverallMove),
-          bestScore: whitePerspectiveScore
+          bestScore: whitePerspectiveScore,
+          rootMap
         };
       }
 
@@ -4018,6 +4070,16 @@
             msg.blunder || 0
           );
           self.postMessage({ type: 'bestMoveResult', sessionId: msg.sessionId, move: res.bestMove });
+        } else if (msg.type === 'evaluateHints') {
+          // Analýza celé pozice na úrovni velmistra (úroveň 8) pro neomylnou nápovědu
+          const res = engine.searchBest(msg.fen, 8, true, 950, 0, false, 0);
+          self.postMessage({
+            type: 'hintsResult',
+            fen: msg.fen,
+            bestMove: res.bestMove,
+            bestScore: res.bestScore,
+            rootMap: res.rootMap
+          });
         } else if (msg.type === 'analyzeGame') {
           const temp = new Chess();
           const history = msg.history;
@@ -4028,7 +4090,7 @@
             const isWhite = played.color === 'w';
             const fenBefore = temp.fen();
 
-            const bestInfo = engine.searchBest(fenBefore, 5, true, 240, 0, false, 0);
+            const bestInfo = engine.searchBest(fenBefore, 7, true, 320, 0, false, 0);
             const bestEval = bestInfo.bestScore;
             let bestSan = played.san;
             if (bestInfo.bestMove) {
@@ -4044,7 +4106,7 @@
             } else if (temp.in_draw() || temp.in_stalemate()) {
               playedEval = 0;
             } else {
-              const afterSearch = engine.searchBest(temp.fen(), 4, true, 160, 0, false, 0);
+              const afterSearch = engine.searchBest(temp.fen(), 6, true, 220, 0, false, 0);
               playedEval = afterSearch.bestScore;
             }
 
@@ -4187,14 +4249,14 @@
     const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
     const DIFFICULTY_INFO = {
-      1: { short: '~600 ELO', depth: 1, rand: 260, quiescence: false, time: 150, book: false, blunder: 0.28 },
-      2: { short: '~850 ELO', depth: 1, rand: 140, quiescence: false, time: 200, book: false, blunder: 0.12 },
-      3: { short: '~1100 ELO', depth: 2, rand: 75, quiescence: false, time: 300, book: false, blunder: 0.04 },
-      4: { short: '~1400 ELO', depth: 2, rand: 35, quiescence: true, time: 450, book: true, blunder: 0 },
-      5: { short: '~1700 ELO', depth: 3, rand: 14, quiescence: true, time: 650, book: true, blunder: 0 },
-      6: { short: '~1950 ELO', depth: 5, rand: 4, quiescence: true, time: 1100, book: true, blunder: 0 },
-      7: { short: '~2200 ELO', depth: 6, rand: 0, quiescence: true, time: 1700, book: true, blunder: 0 },
-      8: { short: '~2450+ ELO', depth: 8, rand: 0, quiescence: true, time: 2500, book: true, blunder: 0 }
+      1: { short: '~600 ELO', depth: 1, rand: 240, quiescence: false, time: 150, book: false, blunder: 0.35 },
+      2: { short: '~850 ELO', depth: 1, rand: 130, quiescence: false, time: 200, book: false, blunder: 0.18 },
+      3: { short: '~1100 ELO', depth: 2, rand: 65, quiescence: false, time: 300, book: false, blunder: 0.08 },
+      4: { short: '~1400 ELO', depth: 3, rand: 32, quiescence: true, time: 450, book: true, blunder: 0 },
+      5: { short: '~1700 ELO', depth: 4, rand: 14, quiescence: true, time: 700, book: true, blunder: 0 },
+      6: { short: '~1950 ELO', depth: 5, rand: 5, quiescence: true, time: 1100, book: true, blunder: 0 },
+      7: { short: '~2200 ELO', depth: 7, rand: 0, quiescence: true, time: 1800, book: true, blunder: 0 },
+      8: { short: '~2450+ ELO', depth: 9, rand: 0, quiescence: true, time: 2600, book: true, blunder: 0 }
     };
 
     let chess = new Chess();
@@ -5101,12 +5163,63 @@
       return threats;
     }
 
+    let positionHintCache = { fen: null, bestScore: null, bestMove: null, rootMap: null, pending: false };
+
+    function requestPositionHintAnalysis() {
+      if (!showMoveHints || gameEnded || isAiThinking || reviewPlyIndex !== null || chess.turn() !== playerColor) return;
+      const fen = chess.fen();
+      if (positionHintCache.fen === fen) return;
+      positionHintCache = { fen, bestScore: null, bestMove: null, rootMap: null, pending: true };
+
+      if (aiWorker && !useMainThreadFallback) {
+        aiWorker.postMessage({ type: 'evaluateHints', fen });
+      } else {
+        setTimeout(() => {
+          if (chess.fen() !== fen) return;
+          const res = MainThreadChessAI.searchBest(fen, 7, true, 650, 0, false, 0);
+          positionHintCache = {
+            fen,
+            bestScore: res.bestScore,
+            bestMove: res.bestMove,
+            rootMap: res.rootMap,
+            pending: false
+          };
+          if (selectedSquare && showMoveHints) updateBoardHighlights();
+        }, 15);
+      }
+    }
+
     function classifyCandidateMoves(moves) {
       if (!moves || moves.length === 0) return {};
 
-      const clone = new Chess(chess.fen());
+      const currentFen = chess.fen();
       const isWhite = (playerColor === 'w');
       const oppColor = isWhite ? 'b' : 'w';
+
+      // Zajistíme globální srovnávací hladinu celé pozice (nejlepší tah ze všech figur)
+      if (positionHintCache.fen !== currentFen) {
+        const quickGlobal = FastEngineMain.searchBest(currentFen, 6, true, 320, 0, false, 0);
+        positionHintCache = {
+          fen: currentFen,
+          bestScore: quickGlobal.bestScore,
+          bestMove: quickGlobal.bestMove,
+          rootMap: quickGlobal.rootMap,
+          pending: true
+        };
+        if (aiWorker && !useMainThreadFallback) {
+          aiWorker.postMessage({ type: 'evaluateHints', fen: currentFen });
+        }
+      }
+
+      const globalBestPlayerScore = isWhite ? positionHintCache.bestScore : -positionHintCache.bestScore;
+      let globalBestSan = '';
+      if (positionHintCache.bestMove) {
+        const probeGlobal = new Chess(currentFen);
+        const gm = probeGlobal.move(positionHintCache.bestMove);
+        if (gm) globalBestSan = gm.san;
+      }
+
+      const clone = new Chess(currentFen);
       const evaluated = [];
 
       const uniqueTargets = new Map();
@@ -5116,6 +5229,7 @@
       }
 
       for (const [toSq, m] of uniqueTargets.entries()) {
+        const moveKey = m.from + m.to + (m.promotion || '');
         clone.move(m);
         let score;
         let isMateForUs = false;
@@ -5128,8 +5242,10 @@
         } else if (clone.in_draw() || clone.in_stalemate()) {
           score = 0;
         } else {
-          const deepRes = FastEngineMain.searchBest(clone.fen(), 4, true, 120, 0, false, 0);
-          score = deepRes.bestScore;
+          // Použijeme hluboké hodnocení z celé pozice, pokud je dostupné, jinak hloubku 6 s quiescence
+          const cachedWhiteScore = positionHintCache.rootMap ? positionHintCache.rootMap[moveKey] : undefined;
+          const deepRes = FastEngineMain.searchBest(clone.fen(), 5, true, 160, 0, false, 0);
+          score = cachedWhiteScore !== undefined ? cachedWhiteScore : deepRes.bestScore;
           if (deepRes.bestMove) {
             oppBestReply = clone.move(deepRes.bestMove);
             if (oppBestReply) clone.undo();
@@ -5157,7 +5273,8 @@
       }
 
       evaluated.sort((a, b) => b.score - a.score);
-      const bestScore = evaluated[0].score;
+      // Porovnáváme proti skutečně nejlepšímu tahu celé pozice (nikoliv jen dané figurky!)
+      const referenceBestScore = Math.max(evaluated[0].score, globalBestPlayerScore);
 
       const pieceGen = t('pieceGen');
       const pieceNom = t('pieceNom');
@@ -5167,9 +5284,15 @@
 
       for (let i = 0; i < evaluated.length; i++) {
         const item = evaluated[i];
-        const diff = bestScore - item.score;
+        const diffFromGlobalBest = referenceBestScore - item.score;
         const m = item.move;
         const movedName = pieceNom[m.piece];
+
+        // Kontrola, zda soupeř okamžitě nezíská materiál (např. sebere nám figuru nebo vyhraje výměnu)
+        const losesMaterialImmediately =
+          (item.targetAttacked && !item.targetDefended) ||
+          (item.oppBestReply && item.oppBestReply.captured &&
+            (VALS[item.oppBestReply.captured] > (m.captured ? VALS[m.captured] : 0) + 40));
 
         let tier = 'normal';
         let title = t('hintNormalTitle');
@@ -5185,7 +5308,7 @@
           reason = item.oppBestReply
             ? t('hintCritReasonReply', item.oppBestReply.san)
             : t('hintCritReasonOpen');
-        } else if (diff >= 170) {
+        } else if (diffFromGlobalBest >= 120 || (losesMaterialImmediately && diffFromGlobalBest >= 85)) {
           tier = 'bad';
           title = t('hintBadTitle');
           if (item.targetAttacked && !item.targetDefended) {
@@ -5195,11 +5318,11 @@
           } else if (item.oppBestReply && item.oppBestReply.captured) {
             reason = t('hintBadDefense', pieceGen[item.oppBestReply.captured], item.oppBestReply.san);
           } else {
-            reason = t('hintBadEval', (diff / 100).toFixed(1));
+            reason = t('hintBadEval', (diffFromGlobalBest / 100).toFixed(1));
           }
-        } else if (diff <= 38) {
+        } else if (diffFromGlobalBest <= 28 && !losesMaterialImmediately) {
           tier = 'good';
-          title = i === 0 ? t('hintBestTitle') : t('hintGoodTitle');
+          title = diffFromGlobalBest <= 5 ? t('hintBestTitle') : t('hintGoodTitle');
           if (m.captured) {
             reason = t('hintGoodCap', pieceGen[m.captured], m.san, item.givesCheck);
           } else if (m.flags.includes('k') || m.flags.includes('q')) {
@@ -5220,6 +5343,8 @@
             reason = t('hintPlayableCap', pieceGen[m.captured]);
           } else if (item.targetAttacked && item.targetDefended) {
             reason = t('hintPlayableDef', item.to);
+          } else if (globalBestSan && globalBestSan !== m.san && diffFromGlobalBest >= 45) {
+            reason = `${t('hintPlayableSolid', m.san)} (★ ${globalBestSan})`;
           } else {
             reason = t('hintPlayableSolid', m.san);
           }
@@ -6217,7 +6342,7 @@
       updateUI();
       await animateMove3D(executed);
       updateBoardHighlights();
-      checkGameOver();
+      if (!checkGameOver()) requestPositionHintAnalysis();
     }
 
     if (aiWorker) {
@@ -6229,6 +6354,19 @@
         }
         if (msg.type === 'bestMoveResult') {
           await handleComputedAiMove(msg.sessionId, msg.move);
+        } else if (msg.type === 'hintsResult') {
+          if (msg.fen === chess.fen()) {
+            positionHintCache = {
+              fen: msg.fen,
+              bestScore: msg.bestScore,
+              bestMove: msg.bestMove,
+              rootMap: msg.rootMap,
+              pending: false
+            };
+            if (selectedSquare && showMoveHints) {
+              updateBoardHighlights();
+            }
+          }
         } else if (msg.type === 'analysisProgress') {
           document.getElementById('analysis-status').textContent = t('analysisRunning', msg.current, msg.total);
         } else if (msg.type === 'analysisComplete') {
@@ -6296,6 +6434,7 @@
         hudBtn.textContent = enabled ? t('hudHintsOn') : t('hudHintsOff');
         hudBtn.classList.toggle('active-hint', enabled);
       }
+      if (enabled) requestPositionHintAnalysis();
       updateBoardHighlights();
     }
 

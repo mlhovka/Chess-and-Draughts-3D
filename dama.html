@@ -1032,6 +1032,13 @@
         <select id="lang-select" class="lang-select" aria-label="Language">
           <option value="cs" selected>🌐 Čeština</option>
           <option value="en">🌐 English</option>
+          <option value="es">🌐 Español</option>
+          <option value="zh">🌐 中文 (简体)</option>
+          <option value="ja">🌐 日本語</option>
+          <option value="fr">🌐 Français</option>
+          <option value="de">🌐 Deutsch</option>
+          <option value="pt">🌐 Português</option>
+          <option value="pl">🌐 Polski</option>
         </select>
         <span class="badge" id="engine-badge">Hybrid AI</span>
         <button id="btn-close-sidebar" aria-label="Zavřít">✕</button>
@@ -1130,7 +1137,7 @@
       <div class="section-box">
         <div class="section-title" id="sec-controls">Pravidla a ovládání 3D scény</div>
         <p class="hint-text" id="txt-controls-help">
-          • <strong>Pravidla (Česká dáma 8×8):</strong> Skákání je povinné (přednost má skok s více zajatými kameny). Dáma se pohybuje i skáče přes více polí.<br>
+          • <strong>Pravidla (Česká dáma 8×8):</strong> Skákání je povinné (přednost má skok s více zajatými kameny; při shodě má přednost dáma). Dáma se pohybuje i skáče přes více polí.<br>
           • <strong>Výběr a tah:</strong> Klikněte na kámen (vznese se) a pak na cílové pole.<br>
           • <strong>Otáčení (3D):</strong> Táhněte levým tlačítkem myši nebo jedním prstem.
         </p>
@@ -1325,7 +1332,7 @@
         legOrange: '<strong>Oranžová:</strong> Normální tah (vyrovnaný)',
         legRed: '<strong>Červená:</strong> Nedoporučený tah / ohrožení skokem',
         secControls: 'Pravidla a ovládání 3D scény',
-        controlsHelp: '• <strong>Pravidla (Česká dáma 8×8):</strong> Skákání je povinné (přednost má skok s více zajatými kameny). Dáma se pohybuje i skáče přes více polí.<br>• <strong>Výběr a tah:</strong> Klikněte na kámen (vznese se) a pak na cílové pole.<br>• <strong>Otáčení (3D):</strong> Táhněte levým tlačítkem myši nebo jedním prstem.',
+        controlsHelp: '• <strong>Pravidla (Česká dáma 8×8):</strong> Skákání je povinné (přednost má skok s více zajatými kameny; při shodě má přednost dáma). Dáma se pohybuje i skáče přes více polí.<br>• <strong>Výběr a tah:</strong> Klikněte na kámen (vznese se) a pak na cílové pole.<br>• <strong>Otáčení (3D):</strong> Táhněte levým tlačítkem myši nebo jedním prstem.',
         thWhite: 'Bílý',
         thBlack: 'Černý',
         btnCopyPgn: '📋 Zkopírovat zápis partie',
@@ -1455,7 +1462,7 @@
         legOrange: '<strong>Orange:</strong> Normal move (balanced)',
         legRed: '<strong>Red:</strong> Discouraged move / jump threat',
         secControls: 'Rules & 3D Scene Controls',
-        controlsHelp: '• <strong>Rules (Czech Draughts 8×8):</strong> Capturing is mandatory (maximum capture takes priority). Kings fly and jump across multiple squares.<br>• <strong>Select & Move:</strong> Tap/click a piece (lifts gently) and then tap a target square.<br>• <strong>Rotate (3D):</strong> Drag with left mouse button or one finger.',
+        controlsHelp: '• <strong>Rules (Czech Draughts 8×8):</strong> Capturing is mandatory (maximum capture takes priority; on a tie, a King must capture). Kings fly and jump across multiple squares.<br>• <strong>Select & Move:</strong> Tap/click a piece (lifts gently) and then tap a target square.<br>• <strong>Rotate (3D):</strong> Drag with left mouse button or one finger.',
         thWhite: 'White',
         thBlack: 'Black',
         btnCopyPgn: '📋 Copy Game Notation',
@@ -1544,6 +1551,335 @@
         goTimeoutDesc: (loserIsWhite) => loserIsWhite ? 'White ran out of time.' : 'Black ran out of time.',
         goResignTitle: '🏳 Game Resigned',
         goResignDesc: 'You resigned the game. Computer wins.'
+      },
+      es: {
+        pageTitle: 'Damas 3D – Jugador vs Computadora',
+        appTitle: '⛀ Damas 3D',
+        evalTitle: 'Evaluación en vivo de la posición',
+        tabGame: 'Partida',
+        tabMoves: 'Jugadas y Análisis',
+        tabStyle: 'Colores 3D',
+        secNewGame: 'Configurar nueva partida',
+        lblPieceColor: 'Color de tus fichas',
+        optWhite: '⛀ Blancas',
+        optBlack: '⛂ Negras',
+        lblDifficulty: 'Dificultad de la IA (8 niveles)',
+        diffOptions: [
+          '1 – Principiante total (~600 ELO)',
+          '2 – Principiante (~850 ELO)',
+          '3 – Jugador casual (~1100 ELO)',
+          '4 – Intermedio (~1350 ELO)',
+          '5 – Avanzado (~1600 ELO)',
+          '6 – Jugador de club (~1850 ELO)',
+          '7 – Torneo fuerte (~2100 ELO)',
+          '8 – Maestro (~2350+ ELO)'
+        ],
+        lblTime: 'Límite de tiempo (reloj)',
+        timeOptions: ['Sin límite de tiempo', '3 minutos (Blitz)', '5 minutos (Blitz)', '10 minutos (Rápida)', '15 min + 10s / jugada'],
+        btnNewGame: 'Iniciar nueva partida',
+        secAdvisor: 'Asesor táctico',
+        lblHintsTitle: 'Jugadas sugeridas + explicación',
+        lblHintsSub: 'Colorea casillas y explica (ratón y táctil)',
+        lblThreatsTitle: 'Resaltar fichas amenazadas',
+        lblThreatsSub: 'Marca fichas que pueden ser capturadas',
+        legGreen: '<strong>Verde:</strong> Jugada recomendada (fuerte / mejor)',
+        legOrange: '<strong>Naranja:</strong> Jugada normal (equilibrada)',
+        legRed: '<strong>Rojo:</strong> Jugada desaconsejada / amenaza de captura',
+        secControls: 'Reglas y controles 3D',
+        controlsHelp: '• <strong>Reglas (Damas checas 8×8):</strong> Capturar es obligatorio (prioridad a mayor captura y luego a la dama). La dama mueve y salta múltiples casillas.<br>• <strong>Seleccionar y mover:</strong> Haz clic en una ficha y luego en el destino.<br>• <strong>Rotar (3D):</strong> Arrastra con el ratón o un dedo.',
+        thWhite: 'Blancas', thBlack: 'Negras',
+        btnCopyPgn: '📋 Copiar notación', btnCopyPgnDone: '✅ ¡Copiado!', pgnEmpty: '(Sin jugadas aún)',
+        secPresets: 'Temas rápidos',
+        presets: { wood: 'Madera clásica', tournament: 'Verde torneo', ocean: 'Océan azul', obsidian: 'Piedra oscura' },
+        secCustomColors: 'Colores personalizados',
+        lblColLight: 'Casillas claras', lblColDark: 'Casillas oscuras', lblColFrame: 'Marco',
+        lblColWhite: 'Fichas blancas', lblColBlack: 'Fichas negras',
+        hudHintsOn: '💡 Pistas: SÍ', hudHintsOff: '💡 Pistas: NO', hudHintsTitle: 'Jugadas sugeridas',
+        hudThreatsOn: '⚠️ Amenazas: SÍ', hudThreatsOff: '⚠️ Amenazas: NO', hudThreatsTitle: 'Resaltar amenazas',
+        hudView3D: '📐 Vista: 3D', hudView2D: '📐 Vista: 2D', hudViewTitle: 'Cambiar vista 3D / 2D',
+        hudSoundTitle: 'Sonido', hudResetCam: '🎥 Centrar', hudResetCamTitle: 'Centrar cámara',
+        hudUndo: '↩ Deshacer', hudUndoTitle: 'Deshacer jugada', hudResign: '🏳 Rendirse', hudResignTitle: 'Rendirse',
+        btnModalAnalyze: '🔍 Analizar partida', btnModalNew: 'Jugar de nuevo', btnModalClose: 'Ver tablero',
+        aiName: (lvl, elo) => `Computadora (Niv. ${lvl} – ${elo})`,
+        youName: (isWhite) => `Tú (${isWhite ? 'Blancas' : 'Negras'})`,
+        statusEnded: 'Partida terminada',
+        statusReviewing: (idx, total) => `Revisando jugada ${idx} / ${total}`,
+        statusThinking: 'La computadora está pensando...',
+        statusMustJump: (isWhite) => `¡Captura obligatoria! Turno: ${isWhite ? 'Blancas' : 'Negras'}`,
+        statusTurn: (isWhite) => `Turno: ${isWhite ? 'Blancas' : 'Negras'}`,
+        hintNormalTitle: 'Jugada normal', hintWinTitle: '¡Jugada ganadora!',
+        hintWinReason: (san) => `Esta jugada (${san}) deja al rival sin movimientos.`,
+        hintCritTitle: 'Error crítico – Derrota forzada', hintCritReason: 'Tras esta jugada, el rival fuerza la victoria.',
+        hintBadTitle: 'Jugada desaconsejada (error)',
+        hintBadJump: (to, reply) => `En ${to} te expones a una captura del rival (${reply}).`,
+        hintBadEval: (pts) => `Empeora mucho tu posición (pérdida de aprox. ${pts} fichas).`,
+        hintBestTitle: 'Mejor jugada recomendada', hintGoodTitle: 'Buena jugada recomendada',
+        hintGoodCap: (cnt, san) => cnt > 1 ? `¡Gran captura múltiple de ${cnt} fichas (${san})!` : `Capturas una ficha rival (${san}).`,
+        hintGoodPromo: (san) => `¡Coronas una dama con esta jugada (${san})!`,
+        hintGoodCenter: (san) => `Excelente control central y de diagonales (${san}).`,
+        hintGoodPos: (san) => `Jugada posicional óptima (${san}).`,
+        hintPlayableTitle: 'Jugada normal aceptable',
+        hintPlayableSolid: (san) => `Jugada segura (${san}), aunque existe una opción más activa.`,
+        secAnalysisTitle: 'Análisis post-partida', btnRunAnalysis: '🔍 Analizar partida', btnReRunAnalysis: '🔄 Volver a analizar',
+        analysisRunning: (cur, tot) => `Analizando jugada ${cur} / ${tot}...`,
+        analysisDone: 'Análisis completado (haz clic en una jugada)',
+        lblAccWhite: 'Precisión Blancas', lblAccBlack: 'Precisión Negras',
+        lblInacc: 'Imprecisiones', lblMistake: 'Errores', lblBlunder: 'Errores graves',
+        revClassBest: 'Jugada excelente', revClassGood: 'Buena jugada',
+        revClassInacc: 'Imprecisión (?!) – mejor era', revClassMistake: 'Error (?) – mejor era', revClassBlunder: 'Error grave (??) – mejor era',
+        revEvalChange: (before, after) => `Evaluación: ${before} → ${after}`,
+        goWinTitle: '🏆 ¡Victoria – Ganaste!', goLossTitle: '😞 Derrota – Ganó la IA',
+        goWinNoMoves: (winnerIsWhite, moveNum) => `${winnerIsWhite ? 'Blancas' : 'Negras'} ganaron en la jugada ${moveNum}.`,
+        goDrawTitle: '🤝 Tablas', goDrawDesc: '30 jugadas de damas sin capturas ni movimiento de peón.',
+        goTimeoutLoss: '⏱ Tiempo agotado – Derrota', goTimeoutWin: '⏱ Tiempo agotado – ¡Victoria!',
+        goTimeoutDesc: (loserIsWhite) => loserIsWhite ? 'Tiempo agotado para blancas.' : 'Tiempo agotado para negras.',
+        goResignTitle: '🏳 Partida abandonada', goResignDesc: 'Abandonaste la partida.'
+      },
+      zh: {
+        pageTitle: '3D 国际跳棋 – 人机对战', appTitle: '⛀ 3D 跳棋', evalTitle: '实时局势评估',
+        tabGame: '对局', tabMoves: '棋谱与分析', tabStyle: '3D 配色', secNewGame: '新对局设置',
+        lblPieceColor: '选择棋子颜色', optWhite: '⛀ 白棋', optBlack: '⛂ 黑棋',
+        lblDifficulty: '电脑难度（8个级别）',
+        diffOptions: ['1 – 完全新手 (~600 ELO)', '2 – 初学者 (~850 ELO)', '3 – 休闲玩家 (~1100 ELO)', '4 – 中级玩家 (~1350 ELO)', '5 – 进阶玩家 (~1600 ELO)', '6 – 俱乐部棋手 (~1850 ELO)', '7 – 强力竞赛棋手 (~2100 ELO)', '8 – 大师级 (~2350+ ELO)'],
+        lblTime: '时间限制', timeOptions: ['无时间限制', '3 分钟', '5 分钟', '10 分钟', '15 分钟 + 10 秒/步'],
+        btnNewGame: '开始新对局', secAdvisor: '战术顾问',
+        lblHintsTitle: '推荐走法 + 走法解析', lblHintsSub: '高亮目标格并说明原因',
+        lblThreatsTitle: '高亮受威胁棋子', lblThreatsSub: '标记可能被对手跳吃的棋子',
+        legGreen: '<strong>绿色：</strong> 推荐走法（最佳/强招）', legOrange: '<strong>橙色：</strong> 普通走法', legRed: '<strong>红色：</strong> 不推荐走法 / 失误',
+        secControls: '规则与 3D 操作', controlsHelp: '• <strong>捷克跳棋规则 (8×8)：</strong> 有吃必吃（优先吃多子，同数优先王棋）。王棋可斜向远距离移动与跳吃。<br>• <strong>操作：</strong> 点击棋子再点击目标格。',
+        thWhite: '白方', thBlack: '黑方', btnCopyPgn: '📋 复制棋谱', btnCopyPgnDone: '✅ 已复制！', pgnEmpty: '（暂无走法）',
+        secPresets: '快捷主题', presets: { wood: '经典木纹', tournament: '锦标赛绿', ocean: '深蓝海洋', obsidian: '暗夜石纹' },
+        secCustomColors: '自定义颜色', lblColLight: '浅色格', lblColDark: '深色格', lblColFrame: '边框', lblColWhite: '白棋', lblColBlack: '黑棋',
+        hudHintsOn: '💡 提示：开启', hudHintsOff: '💡 提示：关闭', hudHintsTitle: '走法提示',
+        hudThreatsOn: '⚠️ 威胁：开启', hudThreatsOff: '⚠️ 威胁：关闭', hudThreatsTitle: '高亮受威胁棋子',
+        hudView3D: '📐 视角：3D', hudView2D: '📐 视角：2D', hudViewTitle: '切换 3D / 2D',
+        hudSoundTitle: '音效', hudResetCam: '🎥 重置', hudResetCamTitle: '重置视角',
+        hudUndo: '↩ 悔棋', hudUndoTitle: '悔棋', hudResign: '🏳 认输', hudResignTitle: '认输',
+        btnModalAnalyze: '🔍 复盘分析', btnModalNew: '再来一局', btnModalClose: '查看棋盘',
+        aiName: (lvl, elo) => `电脑 (级别 ${lvl} – ${elo})`, youName: (isWhite) => `你 (${isWhite ? '白方' : '黑方'})`,
+        statusEnded: '对局结束', statusReviewing: (idx, total) => `查看第 ${idx} / ${total} 步`, statusThinking: '电脑思考中...',
+        statusMustJump: (isWhite) => `强制跳吃！轮到：${isWhite ? '白方' : '黑方'}`, statusTurn: (isWhite) => `轮到：${isWhite ? '白方' : '黑方'}`,
+        hintNormalTitle: '普通走法', hintWinTitle: '制胜一击！', hintWinReason: (san) => `此步 (${san}) 将使对手无棋可走。`,
+        hintCritTitle: '严重漏招', hintCritReason: '走此步后对手将强制获胜。', hintBadTitle: '不推荐走法',
+        hintBadJump: (to, reply) => `走到 ${to} 会被对手跳吃 (${reply})。`, hintBadEval: (pts) => `局势明显恶化（约损失 ${pts} 子）。`,
+        hintBestTitle: '最佳推荐走法', hintGoodTitle: '强力推荐走法',
+        hintGoodCap: (cnt, san) => cnt > 1 ? `连续跳吃 ${cnt} 子 (${san})！` : `吃掉对手一子 (${san})。`,
+        hintGoodPromo: (san) => `此步 (${san}) 升级为强力王棋！`, hintGoodCenter: (san) => `控制中心与对角线 (${san})。`, hintGoodPos: (san) => `稳健好棋 (${san})。`,
+        hintPlayableTitle: '可行普通走法', hintPlayableSolid: (san) => `安全走法 (${san})，但有更积极的选择。`,
+        secAnalysisTitle: '赛后分析', btnRunAnalysis: '🔍 分析本局', btnReRunAnalysis: '🔄 重新分析',
+        analysisRunning: (cur, tot) => `正在分析第 ${cur} / ${tot} 步...`, analysisDone: '分析完成',
+        lblAccWhite: '白方准确率', lblAccBlack: '黑方准确率', lblInacc: '不精确', lblMistake: '失误', lblBlunder: '大漏招',
+        revClassBest: '妙手', revClassGood: '好棋', revClassInacc: '不精确 (?!) – 最佳为', revClassMistake: '失误 (?) – 最佳为', revClassBlunder: '大漏招 (??) – 最佳为',
+        revEvalChange: (before, after) => `评分：${before} → ${after}`,
+        goWinTitle: '🏆 你赢了！', goLossTitle: '😞 电脑获胜', goWinNoMoves: (winnerIsWhite, moveNum) => `${winnerIsWhite ? '白方' : '黑方'}在第 ${moveNum} 回合获胜。`,
+        goDrawTitle: '🤝 和棋', goDrawDesc: '连续 30 回合王棋移动无吃子。',
+        goTimeoutLoss: '⏱ 超时判负', goTimeoutWin: '⏱ 对方超时获胜！', goTimeoutDesc: (loserIsWhite) => loserIsWhite ? '白方超时。' : '黑方超时。',
+        goResignTitle: '🏳 已认输', goResignDesc: '你已认输。'
+      },
+      ja: {
+        pageTitle: '3D チェッカー – プレイヤー vs コンピュータ', appTitle: '⛀ 3D チェッカー', evalTitle: 'リアルタイム形勢評価',
+        tabGame: '対局', tabMoves: '棋譜と解析', tabStyle: '3D カラー', secNewGame: '新規対局設定',
+        lblPieceColor: '駒の色', optWhite: '⛀ 白', optBlack: '⛂ 黒',
+        lblDifficulty: 'AIの強さ（8段階）',
+        diffOptions: ['1 – 完全初心者 (~600 ELO)', '2 – 初心者 (~850 ELO)', '3 – カジュアル (~1100 ELO)', '4 – 中級者 (~1350 ELO)', '5 – 上級者 (~1600 ELO)', '6 – クラブ (~1850 ELO)', '7 – 大会上級者 (~2100 ELO)', '8 – マスター (~2350+ ELO)'],
+        lblTime: '持ち時間', timeOptions: ['制限なし', '3分', '5分', '10分', '15分 + 10秒/手'],
+        btnNewGame: '対局開始', secAdvisor: '戦術アドバイザー',
+        lblHintsTitle: '推奨手 + 解説', lblHintsSub: '移動先を色分けし理由を解説',
+        lblThreatsTitle: '狙われている駒を強調', lblThreatsSub: '飛び越される危険のある駒を表示',
+        legGreen: '<strong>緑：</strong> 推奨手（最善/強力）', legOrange: '<strong>オレンジ：</strong> 通常の手', legRed: '<strong>赤：</strong> 非推奨の手',
+        secControls: 'ルールと3D操作', controlsHelp: '• <strong>チェコ式チェッカー (8×8)：</strong> 駒取りは義務（最多取り優先、同数ならキング優先）。キングは長距離移動・ジャンプ可能。<br>• <strong>操作：</strong> 駒をクリックして移動先を選択。',
+        thWhite: '白', thBlack: '黒', btnCopyPgn: '📋 棋譜をコピー', btnCopyPgnDone: '✅ コピー完了！', pgnEmpty: '（まだ手がありません）',
+        secPresets: 'カラーテーマ', presets: { wood: 'クラシックウッド', tournament: 'トーナメントグリーン', ocean: 'ブルーオーシャン', obsidian: 'ダークストーン' },
+        secCustomColors: 'カスタムカラー', lblColLight: '白マス', lblColDark: '黒マス', lblColFrame: '枠', lblColWhite: '白駒', lblColBlack: '黒駒',
+        hudHintsOn: '💡 ヒント：ON', hudHintsOff: '💡 ヒント：OFF', hudHintsTitle: '推奨手の表示',
+        hudThreatsOn: '⚠️ 脅威：ON', hudThreatsOff: '⚠️ 脅威：OFF', hudThreatsTitle: '狙われている駒を強調',
+        hudView3D: '📐 視点：3D', hudView2D: '📐 視点：2D', hudViewTitle: '3D / 2D 切替',
+        hudSoundTitle: '効果音', hudResetCam: '🎥 リセット', hudResetCamTitle: 'カメラリセット',
+        hudUndo: '↩ 待った', hudUndoTitle: '1手戻す', hudResign: '🏳 投了', hudResignTitle: '投了',
+        btnModalAnalyze: '🔍 対局解析', btnModalNew: 'もう一度', btnModalClose: '盤面を見る',
+        aiName: (lvl, elo) => `コンピュータ (Lv.${lvl} – ${elo})`, youName: (isWhite) => `あなた (${isWhite ? '白' : '黒'})`,
+        statusEnded: '対局終了', statusReviewing: (idx, total) => `${idx} / ${total} 手目を表示中`, statusThinking: '思考中...',
+        statusMustJump: (isWhite) => `駒取り義務！手番：${isWhite ? '白' : '黒'}`, statusTurn: (isWhite) => `手番：${isWhite ? '白' : '黒'}`,
+        hintNormalTitle: '通常の手', hintWinTitle: '決め手！', hintWinReason: (san) => `この手 (${san}) で相手の合法手がなくなります。`,
+        hintCritTitle: '致命的な悪手', hintCritReason: 'この手の後、相手に必勝手順を与えます。', hintBadTitle: '非推奨の手',
+        hintBadJump: (to, reply) => `${to} に進むと相手に飛び越されます (${reply})。`, hintBadEval: (pts) => `形勢が大きく悪化します（約 ${pts} 枚分の損）。`,
+        hintBestTitle: '最善の推奨手', hintGoodTitle: '有力な推奨手',
+        hintGoodCap: (cnt, san) => cnt > 1 ? `${cnt}枚連続ジャンプ (${san})！` : `相手の駒を取ります (${san})。`,
+        hintGoodPromo: (san) => `この手 (${san}) で強力なキングに昇格します！`, hintGoodCenter: (san) => `中央と斜線を制圧します (${san})。`, hintGoodPos: (san) => `好手 (${san})。`,
+        hintPlayableTitle: '指せる通常の手', hintPlayableSolid: (san) => `安全な手 (${san}) ですが、より積極的な手があります。`,
+        secAnalysisTitle: '対局後解析', btnRunAnalysis: '🔍 対局を解析', btnReRunAnalysis: '🔄 再解析',
+        analysisRunning: (cur, tot) => `${cur} / ${tot} 手目を解析中...`, analysisDone: '解析完了',
+        lblAccWhite: '白の精度', lblAccBlack: '黒の精度', lblInacc: '疑問手', lblMistake: '悪手', lblBlunder: '大悪手',
+        revClassBest: '最善手', revClassGood: '好手', revClassInacc: '疑問手 (?!) – 最善は', revClassMistake: '悪手 (?) – 最善は', revClassBlunder: '大悪手 (??) – 最善は',
+        revEvalChange: (before, after) => `評価値：${before} → ${after}`,
+        goWinTitle: '🏆 あなたの勝ち！', goLossTitle: '😞 コンピュータの勝ち', goWinNoMoves: (winnerIsWhite, moveNum) => `${moveNum}手目で${winnerIsWhite ? '白' : '黒'}の勝利です。`,
+        goDrawTitle: '🤝 引き分け', goDrawDesc: '30手連続でキングの移動のみが行われました。',
+        goTimeoutLoss: '⏱ 時間切れ – 負け', goTimeoutWin: '⏱ 時間切れ – 勝ち！', goTimeoutDesc: (loserIsWhite) => loserIsWhite ? '白の時間切れ。' : '黒の時間切れ。',
+        goResignTitle: '🏳 投了', goResignDesc: '投了しました。'
+      },
+      fr: {
+        pageTitle: 'Dames 3D – Joueur contre Ordinateur', appTitle: '⛀ Dames 3D', evalTitle: 'Évaluation en direct',
+        tabGame: 'Partie', tabMoves: 'Coups & Analyse', tabStyle: 'Couleurs 3D', secNewGame: 'Nouvelle partie',
+        lblPieceColor: 'Couleur de vos pions', optWhite: '⛀ Blancs', optBlack: '⛂ Noirs',
+        lblDifficulty: 'Difficulté de l’IA (8 niveaux)',
+        diffOptions: ['1 – Débutant complet (~600 ELO)', '2 – Débutant (~850 ELO)', '3 – Occasionnel (~1100 ELO)', '4 – Intermédiaire (~1350 ELO)', '5 – Avancé (~1600 ELO)', '6 – Club (~1850 ELO)', '7 – Tournoi fort (~2100 ELO)', '8 – Maître (~2350+ ELO)'],
+        lblTime: 'Cadence', timeOptions: ['Sans limite', '3 minutes', '5 minutes', '10 minutes', '15 min + 10s / coup'],
+        btnNewGame: 'Lancer la partie', secAdvisor: 'Conseiller tactique',
+        lblHintsTitle: 'Coups suggérés + explication', lblHintsSub: 'Colore les cases et explique le coup',
+        lblThreatsTitle: 'Signaler les pions menacés', lblThreatsSub: 'Indique les pions pouvant être pris',
+        legGreen: '<strong>Vert :</strong> Coup recommandé (fort / meilleur)', legOrange: '<strong>Orange :</strong> Coup normal', legRed: '<strong>Rouge :</strong> Coup déconseillé / menace',
+        secControls: 'Règles et contrôles 3D', controlsHelp: '• <strong>Règles (Dames tchèques 8×8) :</strong> Prise obligatoire (priorité à la prise majoritaire, puis à la dame). La dame vole sur toute la diagonale.<br>• <strong>Action :</strong> Cliquez sur un pion puis sur sa destination.',
+        thWhite: 'Blancs', thBlack: 'Noirs', btnCopyPgn: '📋 Copier la notation', btnCopyPgnDone: '✅ Copié !', pgnEmpty: '(Aucun coup joué)',
+        secPresets: 'Thèmes rapides', presets: { wood: 'Bois classique', tournament: 'Vert tournoi', ocean: 'Océan bleu', obsidian: 'Pierre sombre' },
+        secCustomColors: 'Couleurs personnalisées', lblColLight: 'Cases claires', lblColDark: 'Cases foncées', lblColFrame: 'Cadre', lblColWhite: 'Pions blancs', lblColBlack: 'Pions noirs',
+        hudHintsOn: '💡 Aide : OUI', hudHintsOff: '💡 Aide : NON', hudHintsTitle: 'Coups suggérés',
+        hudThreatsOn: '⚠️ Menaces : OUI', hudThreatsOff: '⚠️ Menaces : NON', hudThreatsTitle: 'Pions menacés',
+        hudView3D: '📐 Vue : 3D', hudView2D: '📐 Vue : 2D', hudViewTitle: 'Basculer 3D / 2D',
+        hudSoundTitle: 'Sons', hudResetCam: '🎥 Centrer', hudResetCamTitle: 'Centrer caméra',
+        hudUndo: '↩ Annuler', hudUndoTitle: 'Annuler coup', hudResign: '🏳 Abandonner', hudResignTitle: 'Abandonner',
+        btnModalAnalyze: '🔍 Analyser', btnModalNew: 'Rejouer', btnModalClose: 'Voir le plateau',
+        aiName: (lvl, elo) => `Ordinateur (Niv. ${lvl} – ${elo})`, youName: (isWhite) => `Vous (${isWhite ? 'Blancs' : 'Noirs'})`,
+        statusEnded: 'Partie terminée', statusReviewing: (idx, total) => `Coup ${idx} / ${total}`, statusThinking: 'L’ordinateur réfléchit...',
+        statusMustJump: (isWhite) => `Prise obligatoire ! Trait aux ${isWhite ? 'Blancs' : 'Noirs'}`, statusTurn: (isWhite) => `Trait aux ${isWhite ? 'Blancs' : 'Noirs'}`,
+        hintNormalTitle: 'Coup normal', hintWinTitle: 'Coup gagnant !', hintWinReason: (san) => `Ce coup (${san}) laisse l’adversaire sans coup légal.`,
+        hintCritTitle: 'Gaffe critique', hintCritReason: 'Après ce coup, l’adversaire force le gain.', hintBadTitle: 'Coup déconseillé',
+        hintBadJump: (to, reply) => `En ${to}, vous vous exposez à une prise (${reply}).`, hintBadEval: (pts) => `Détériore votre position (perte d’environ ${pts} pions).`,
+        hintBestTitle: 'Meilleur coup recommandé', hintGoodTitle: 'Bon coup recommandé',
+        hintGoodCap: (cnt, san) => cnt > 1 ? `Superbe rafle de ${cnt} pions (${san}) !` : `Prend un pion adverse (${san}).`,
+        hintGoodPromo: (san) => `Promotion en Dame (${san}) !`, hintGoodCenter: (san) => `Excellent contrôle du centre (${san}).`, hintGoodPos: (san) => `Coup positionnel optimal (${san}).`,
+        hintPlayableTitle: 'Coup normal jouable', hintPlayableSolid: (san) => `Coup sûr (${san}), bien qu’une suite plus active existe.`,
+        secAnalysisTitle: 'Analyse d’après-partie', btnRunAnalysis: '🔍 Analyser la partie', btnReRunAnalysis: '🔄 Réanalyser',
+        analysisRunning: (cur, tot) => `Analyse du coup ${cur} / ${tot}...`, analysisDone: 'Analyse terminée',
+        lblAccWhite: 'Précision Blancs', lblAccBlack: 'Précision Noirs', lblInacc: 'Imprécisions', lblMistake: 'Erreurs', lblBlunder: 'Gaffes',
+        revClassBest: 'Excellent coup', revClassGood: 'Bon coup', revClassInacc: 'Imprécision (?!) – meilleur :', revClassMistake: 'Erreur (?) – meilleur :', revClassBlunder: 'Gaffe (??) – meilleur :',
+        revEvalChange: (before, after) => `Évaluation : ${before} → ${after}`,
+        goWinTitle: '🏆 Victoire !', goLossTitle: '😞 Défaite', goWinNoMoves: (winnerIsWhite, moveNum) => `Les ${winnerIsWhite ? 'Blancs' : 'Noirs'} gagnent au ${moveNum}e coup.`,
+        goDrawTitle: '🤝 Nulle', goDrawDesc: '30 coups de dames sans prise ni mouvement de pion.',
+        goTimeoutLoss: '⏱ Temps écoulé – Défaite', goTimeoutWin: '⏱ Temps écoulé – Victoire !', goTimeoutDesc: (loserIsWhite) => loserIsWhite ? 'Temps écoulé pour les Blancs.' : 'Temps écoulé pour les Noirs.',
+        goResignTitle: '🏳 Abandon', goResignDesc: 'Vous avez abandonné.'
+      },
+      de: {
+        pageTitle: '3D Dame – Spieler gegen Computer', appTitle: '⛀ 3D Dame', evalTitle: 'Laufende Bewertung',
+        tabGame: 'Partie', tabMoves: 'Züge & Analyse', tabStyle: '3D-Farben', secNewGame: 'Neue Partie',
+        lblPieceColor: 'Farbe Ihrer Steine', optWhite: '⛀ Weiß', optBlack: '⛂ Schwarz',
+        lblDifficulty: 'Computerstärke (8 Stufen)',
+        diffOptions: ['1 – Blutiger Anfänger (~600 ELO)', '2 – Anfänger (~850 ELO)', '3 – Hobbyspieler (~1100 ELO)', '4 – Fortgeschritten (~1350 ELO)', '5 – Ambitioniert (~1600 ELO)', '6 – Vereinsspieler (~1850 ELO)', '7 – Turnierspieler (~2100 ELO)', '8 – Meister (~2350+ ELO)'],
+        lblTime: 'Bedenkzeit', timeOptions: ['Ohne Zeitlimit', '3 Minuten', '5 Minuten', '10 Minuten', '15 Min + 10 Sek / Zug'],
+        btnNewGame: 'Neue Partie starten', secAdvisor: 'Taktik-Berater',
+        lblHintsTitle: 'Zugvorschläge + Erklärung', lblHintsSub: 'Färbt Felder ein und erklärt Züge',
+        lblThreatsTitle: 'Bedrohte Steine hervorheben', lblThreatsSub: 'Markiert Steine, die übersprungen werden können',
+        legGreen: '<strong>Grün:</strong> Empfohlener Zug (stark / bester)', legOrange: '<strong>Orange:</strong> Normaler Zug', legRed: '<strong>Rot:</strong> Nicht empfehlenswert / Schlagdrohung',
+        secControls: 'Regeln & 3D-Steuerung', controlsHelp: '• <strong>Regeln (Tschechische Dame 8×8):</strong> Schlagzwang (höchste Schlagzahl hat Vorrang, bei Gleichstand schlägt die Dame). Damen ziehen und schlagen über mehrere Felder.<br>• <strong>Bedienung:</strong> Stein anklicken und Zielfeld wählen.',
+        thWhite: 'Weiß', thBlack: 'Schwarz', btnCopyPgn: '📋 Notation kopieren', btnCopyPgnDone: '✅ Kopiert!', pgnEmpty: '(Noch keine Züge)',
+        secPresets: 'Farbthemen', presets: { wood: 'Klassisches Holz', tournament: 'Turniergrün', ocean: 'Blauer Ozean', obsidian: 'Dunkler Stein' },
+        secCustomColors: 'Eigene Farben', lblColLight: 'Helle Felder', lblColDark: 'Dunkle Felder', lblColFrame: 'Rahmen', lblColWhite: 'Weiße Steine', lblColBlack: 'Schwarze Steine',
+        hudHintsOn: '💡 Tipps: AN', hudHintsOff: '💡 Tipps: AUS', hudHintsTitle: 'Zugvorschläge',
+        hudThreatsOn: '⚠️ Drohungen: AN', hudThreatsOff: '⚠️ Drohungen: AUS', hudThreatsTitle: 'Bedrohte Steine',
+        hudView3D: '📐 Ansicht: 3D', hudView2D: '📐 Ansicht: 2D', hudViewTitle: '3D / 2D wechseln',
+        hudSoundTitle: 'Ton', hudResetCam: '🎥 Reset', hudResetCamTitle: 'Kamera zentrieren',
+        hudUndo: '↩ Zurück', hudUndoTitle: 'Zug zurücknehmen', hudResign: '🏳 Aufgeben', hudResignTitle: 'Aufgeben',
+        btnModalAnalyze: '🔍 Analysieren', btnModalNew: 'Nochmal spielen', btnModalClose: 'Brett ansehen',
+        aiName: (lvl, elo) => `Computer (St. ${lvl} – ${elo})`, youName: (isWhite) => `Sie (${isWhite ? 'Weiß' : 'Schwarz'})`,
+        statusEnded: 'Partie beendet', statusReviewing: (idx, total) => `Zug ${idx} / ${total}`, statusThinking: 'Computer denkt...',
+        statusMustJump: (isWhite) => `Schlagzwang! Am Zug: ${isWhite ? 'Weiß' : 'Schwarz'}`, statusTurn: (isWhite) => `Am Zug: ${isWhite ? 'Weiß' : 'Schwarz'}`,
+        hintNormalTitle: 'Normaler Zug', hintWinTitle: 'Gewinnzug!', hintWinReason: (san) => `Dieser Zug (${san}) nimmt dem Gegner alle Züge.`,
+        hintCritTitle: 'Kritischer Patzer', hintCritReason: 'Danach erzwingt der Gegner den Sieg.', hintBadTitle: 'Nicht empfehlenswert',
+        hintBadJump: (to, reply) => `Auf ${to} werden Sie vom Gegner übersprungen (${reply}).`, hintBadEval: (pts) => `Verschlechtert Ihre Stellung deutlich (ca. ${pts} Steine Verlust).`,
+        hintBestTitle: 'Bester empfohlener Zug', hintGoodTitle: 'Starker empfohlener Zug',
+        hintGoodCap: (cnt, san) => cnt > 1 ? `Mehrfachschlag: ${cnt} Steine geschlagen (${san})!` : `Schlägt einen gegnerischen Stein (${san}).`,
+        hintGoodPromo: (san) => `Umwandlung in eine Dame (${san})!`, hintGoodCenter: (san) => `Starke Zentrumskontrolle (${san}).`, hintGoodPos: (san) => `Optimaler Positionszug (${san}).`,
+        hintPlayableTitle: 'Spielbarer Normalzug', hintPlayableSolid: (san) => `Sicherer Zug (${san}), es gibt aber aktivere Züge.`,
+        secAnalysisTitle: 'Partieanalyse', btnRunAnalysis: '🔍 Partie analysieren', btnReRunAnalysis: '🔄 Erneut analysieren',
+        analysisRunning: (cur, tot) => `Analysiere Zug ${cur} / ${tot}...`, analysisDone: 'Analyse abgeschlossen',
+        lblAccWhite: 'Genauigkeit Weiß', lblAccBlack: 'Genauigkeit Schwarz', lblInacc: 'Ungenauigkeiten', lblMistake: 'Fehler', lblBlunder: 'Grobe Patzer',
+        revClassBest: 'Ausgezeichneter Zug', revClassGood: 'Guter Zug', revClassInacc: 'Ungenauigkeit (?!) – besser:', revClassMistake: 'Fehler (?) – besser:', revClassBlunder: 'Patzer (??) – besser:',
+        revEvalChange: (before, after) => `Bewertung: ${before} → ${after}`,
+        goWinTitle: '🏆 Gewonnen!', goLossTitle: '😞 Verloren', goWinNoMoves: (winnerIsWhite, moveNum) => `${winnerIsWhite ? 'Weiß' : 'Schwarz'} gewann im ${moveNum}. Zug.`,
+        goDrawTitle: '🤝 Remis', goDrawDesc: '30 Damenzüge ohne Schlagzug.',
+        goTimeoutLoss: '⏱ Zeit abgelaufen – Niederlage', goTimeoutWin: '⏱ Zeit abgelaufen – Sieg!', goTimeoutDesc: (loserIsWhite) => loserIsWhite ? 'Weiß hat keine Zeit mehr.' : 'Schwarz hat keine Zeit mehr.',
+        goResignTitle: '🏳 Aufgegeben', goResignDesc: 'Sie haben aufgegeben.'
+      },
+      pt: {
+        pageTitle: 'Damas 3D – Jogador vs Computador', appTitle: '⛀ Damas 3D', evalTitle: 'Avaliação em tempo real',
+        tabGame: 'Jogo', tabMoves: 'Lances & Análise', tabStyle: 'Cores 3D', secNewGame: 'Nova partida',
+        lblPieceColor: 'Cor das suas peças', optWhite: '⛀ Brancas', optBlack: '⛂ Pretas',
+        lblDifficulty: 'Dificuldade da IA (8 níveis)',
+        diffOptions: ['1 – Iniciante total (~600 ELO)', '2 – Iniciante (~850 ELO)', '3 – Casual (~1100 ELO)', '4 – Intermediário (~1350 ELO)', '5 – Avançado (~1600 ELO)', '6 – Clube (~1850 ELO)', '7 – Torneio forte (~2100 ELO)', '8 – Mestre (~2350+ ELO)'],
+        lblTime: 'Limite de tempo', timeOptions: ['Sem limite', '3 minutos', '5 minutos', '10 minutos', '15 min + 10s / lance'],
+        btnNewGame: 'Iniciar novo jogo', secAdvisor: 'Consultor tático',
+        lblHintsTitle: 'Lances sugeridos + explicação', lblHintsSub: 'Colore casas e explica o lance',
+        lblThreatsTitle: 'Destacar peças ameaçadas', lblThreatsSub: 'Marca peças que podem ser capturadas',
+        legGreen: '<strong>Verde:</strong> Lance recomendado (forte / melhor)', legOrange: '<strong>Laranja:</strong> Lance normal', legRed: '<strong>Vermelho:</strong> Desaconselhado / ameaça',
+        secControls: 'Regras e controlos 3D', controlsHelp: '• <strong>Regras (Damas checas 8×8):</strong> Captura obrigatória (prioridade à captura máxima e depois à dama). A dama move-se e salta várias casas.<br>• <strong>Ação:</strong> Clique numa peça e depois no destino.',
+        thWhite: 'Brancas', thBlack: 'Pretas', btnCopyPgn: '📋 Copiar notação', btnCopyPgnDone: '✅ Copiado!', pgnEmpty: '(Sem lances ainda)',
+        secPresets: 'Temas rápidos', presets: { wood: 'Madeira clássica', tournament: 'Verde torneio', ocean: 'Oceano azul', obsidian: 'Pedra escura' },
+        secCustomColors: 'Cores personalizadas', lblColLight: 'Casas claras', lblColDark: 'Casas escuras', lblColFrame: 'Moldura', lblColWhite: 'Peças brancas', lblColBlack: 'Peças pretas',
+        hudHintsOn: '💡 Dicas: SIM', hudHintsOff: '💡 Dicas: NÃO', hudHintsTitle: 'Lances sugeridos',
+        hudThreatsOn: '⚠️ Ameaças: SIM', hudThreatsOff: '⚠️ Ameaças: NÃO', hudThreatsTitle: 'Destacar ameaças',
+        hudView3D: '📐 Vista: 3D', hudView2D: '📐 Vista: 2D', hudViewTitle: 'Alternar 3D / 2D',
+        hudSoundTitle: 'Som', hudResetCam: '🎥 Centrar', hudResetCamTitle: 'Centrar câmara',
+        hudUndo: '↩ Desfazer', hudUndoTitle: 'Desfazer', hudResign: '🏳 Desistir', hudResignTitle: 'Desistir',
+        btnModalAnalyze: '🔍 Analisar', btnModalNew: 'Jogar novamente', btnModalClose: 'Ver tabuleiro',
+        aiName: (lvl, elo) => `Computador (Nív. ${lvl} – ${elo})`, youName: (isWhite) => `Você (${isWhite ? 'Brancas' : 'Pretas'})`,
+        statusEnded: 'Partida terminada', statusReviewing: (idx, total) => `Lance ${idx} / ${total}`, statusThinking: 'Computador a pensar...',
+        statusMustJump: (isWhite) => `Captura obrigatória! Vez das ${isWhite ? 'Brancas' : 'Pretas'}`, statusTurn: (isWhite) => `Vez das ${isWhite ? 'Brancas' : 'Pretas'}`,
+        hintNormalTitle: 'Lance normal', hintWinTitle: 'Lance vencedor!', hintWinReason: (san) => `Este lance (${san}) deixa o adversário sem movimentos.`,
+        hintCritTitle: 'Erro grave', hintCritReason: 'Após este lance, o adversário força a vitória.', hintBadTitle: 'Lance desaconselhado',
+        hintBadJump: (to, reply) => `Em ${to} fica exposto a uma captura (${reply}).`, hintBadEval: (pts) => `Piora muito a posição (perda de aprox. ${pts} peças).`,
+        hintBestTitle: 'Melhor lance recomendado', hintGoodTitle: 'Bom lance recomendado',
+        hintGoodCap: (cnt, san) => cnt > 1 ? `Captura múltipla de ${cnt} peças (${san})!` : `Captura uma peça adversária (${san}).`,
+        hintGoodPromo: (san) => `Promove para Dama (${san})!`, hintGoodCenter: (san) => `Excelente controlo do centro (${san}).`, hintGoodPos: (san) => `Lance posicional ótimo (${san}).`,
+        hintPlayableTitle: 'Lance normal jogável', hintPlayableSolid: (san) => `Lance seguro (${san}), embora exista opção mais ativa.`,
+        secAnalysisTitle: 'Análise pós-partida', btnRunAnalysis: '🔍 Analisar partida', btnReRunAnalysis: '🔄 Analisar novamente',
+        analysisRunning: (cur, tot) => `A analisar lance ${cur} / ${tot}...`, analysisDone: 'Análise concluída',
+        lblAccWhite: 'Precisão Brancas', lblAccBlack: 'Precisão Pretas', lblInacc: 'Imprecisões', lblMistake: 'Erros', lblBlunder: 'Erros graves',
+        revClassBest: 'Lance excelente', revClassGood: 'Bom lance', revClassInacc: 'Imprecisão (?!) – melhor:', revClassMistake: 'Erro (?) – melhor:', revClassBlunder: 'Erro grave (??) – melhor:',
+        revEvalChange: (before, after) => `Avaliação: ${before} → ${after}`,
+        goWinTitle: '🏆 Venceu!', goLossTitle: '😞 Perdeu', goWinNoMoves: (winnerIsWhite, moveNum) => `As ${winnerIsWhite ? 'Brancas' : 'Pretas'} venceram no ${moveNum}º lance.`,
+        goDrawTitle: '🤝 Empate', goDrawDesc: '30 lances de damas sem capturas.',
+        goTimeoutLoss: '⏱ Tempo esgotado – Derrota', goTimeoutWin: '⏱ Tempo esgotado – Vitória!', goTimeoutDesc: (loserIsWhite) => loserIsWhite ? 'Tempo esgotado para brancas.' : 'Tempo esgotado para pretas.',
+        goResignTitle: '🏳 Partida abandonada', goResignDesc: 'Desistiu da partida.'
+      },
+      pl: {
+        pageTitle: 'Warcaby 3D – Gracz vs Komputer', appTitle: '⛀ Warcaby 3D', evalTitle: 'Bieżąca ocena pozycji',
+        tabGame: 'Gra', tabMoves: 'Zapis & Analiza', tabStyle: 'Kolory 3D', secNewGame: 'Ustawienia nowej partii',
+        lblPieceColor: 'Twój kolor pionów', optWhite: '⛀ Białe', optBlack: '⛂ Czarne',
+        lblDifficulty: 'Poziom trudności (8 poziomów)',
+        diffOptions: ['1 – Zupełny początkujący (~600 ELO)', '2 – Początkujący (~850 ELO)', '3 – Rekreacyjny (~1100 ELO)', '4 – Średniozaawansowany (~1350 ELO)', '5 – Zaawansowany (~1600 ELO)', '6 – Klubowy (~1850 ELO)', '7 – Turniejowy (~2100 ELO)', '8 – Mistrz (~2350+ ELO)'],
+        lblTime: 'Limit czasu', timeOptions: ['Bez limitu', '3 minuty', '5 minut', '10 minut', '15 min + 10s / ruch'],
+        btnNewGame: 'Rozpocznij nową grę', secAdvisor: 'Doradca taktyczny',
+        lblHintsTitle: 'Sugerowane ruchy + wyjaśnienie', lblHintsSub: 'Koloruje pola i wyjaśnia ruch',
+        lblThreatsTitle: 'Podświetl zagrożone piony', lblThreatsSub: 'Oznacza piony zagrożone biciem',
+        legGreen: '<strong>Zielony:</strong> Zalecany ruch (silny / najlepszy)', legOrange: '<strong>Pomarańczowy:</strong> Normalny ruch', legRed: '<strong>Czerwony:</strong> Niezalecany ruch / zagrożenie',
+        secControls: 'Zasady i sterowanie 3D', controlsHelp: '• <strong>Zasady (Warcaby czeskie 8×8):</strong> Bicie jest obowiązkowe (pierwszeństwo ma bicie większej liczby pionów, przy remisie bije damka). Damka porusza się i bije na dowolną odległość.<br>• <strong>Sterowanie:</strong> Kliknij pion, a następnie pole docelowe.',
+        thWhite: 'Białe', thBlack: 'Czarne', btnCopyPgn: '📋 Kopiuj zapis', btnCopyPgnDone: '✅ Skopiowano!', pgnEmpty: '(Brak ruchów)',
+        secPresets: 'Motywy kolorystyczne', presets: { wood: 'Klasyczne drewno', tournament: 'Turniejowa zieleń', ocean: 'Błękitny ocean', obsidian: 'Ciemny kamień' },
+        secCustomColors: 'Własne kolory', lblColLight: 'Jasne pola', lblColDark: 'Ciemne pola', lblColFrame: 'Rama', lblColWhite: 'Białe piony', lblColBlack: 'Czarne piony',
+        hudHintsOn: '💡 Podpowiedź: WŁ.', hudHintsOff: '💡 Podpowiedź: WYŁ.', hudHintsTitle: 'Sugerowane ruchy',
+        hudThreatsOn: '⚠️ Zagrożenia: WŁ.', hudThreatsOff: '⚠️ Zagrożenia: WYŁ.', hudThreatsTitle: 'Zagrożone piony',
+        hudView3D: '📐 Widok: 3D', hudView2D: '📐 Widok: 2D', hudViewTitle: 'Przełącz 3D / 2D',
+        hudSoundTitle: 'Dźwięki', hudResetCam: '🎥 Reset', hudResetCamTitle: 'Wyśrodkuj kamerę',
+        hudUndo: '↩ Cofnij', hudUndoTitle: 'Cofnij ruch', hudResign: '🏳 Poddaj', hudResignTitle: 'Poddaj partię',
+        btnModalAnalyze: '🔍 Analizuj', btnModalNew: 'Zagraj ponownie', btnModalClose: 'Zobacz planszę',
+        aiName: (lvl, elo) => `Komputer (Poz. ${lvl} – ${elo})`, youName: (isWhite) => `Ty (${isWhite ? 'Białe' : 'Czarne'})`,
+        statusEnded: 'Partia zakończona', statusReviewing: (idx, total) => `Ruch ${idx} / ${total}`, statusThinking: 'Komputer myśli...',
+        statusMustJump: (isWhite) => `Obowiązkowe bicie! Ruch: ${isWhite ? 'Białe' : 'Czarne'}`, statusTurn: (isWhite) => `Ruch: ${isWhite ? 'Białe' : 'Czarne'}`,
+        hintNormalTitle: 'Normalny ruch', hintWinTitle: 'Ruch wygrywający!', hintWinReason: (san) => `Ten ruch (${san}) pozbawia przeciwnika ruchów.`,
+        hintCritTitle: 'Krytyczny błąd', hintCritReason: 'Po tym ruchu przeciwnik wymusza wygraną.', hintBadTitle: 'Niezalecany ruch',
+        hintBadJump: (to, reply) => `Na polu ${to} narażasz się na bicie (${reply}).`, hintBadEval: (pts) => `Znacznie pogarsza pozycję (strata ok. ${pts} piona).`,
+        hintBestTitle: 'Najlepszy zalecany ruch', hintGoodTitle: 'Silny zalecany ruch',
+        hintGoodCap: (cnt, san) => cnt > 1 ? `Świetne wielokrotne bicie ${cnt} pionów (${san})!` : `Zbijasz pion przeciwnika (${san}).`,
+        hintGoodPromo: (san) => `Promocja na damkę (${san})!`, hintGoodCenter: (san) => `Świetna kontrola centrum (${san}).`, hintGoodPos: (san) => `Optymalny ruch pozycyjny (${san}).`,
+        hintPlayableTitle: 'Grywalny normalny ruch', hintPlayableSolid: (san) => `Bezpieczny ruch (${san}), choć istnieje aktywniejszy wariant.`,
+        secAnalysisTitle: 'Analiza pomeczowa', btnRunAnalysis: '🔍 Analizuj partię', btnReRunAnalysis: '🔄 Analizuj ponownie',
+        analysisRunning: (cur, tot) => `Analizuję ruch ${cur} / ${tot}...`, analysisDone: 'Analiza zakończona',
+        lblAccWhite: 'Dokładność Białe', lblAccBlack: 'Dokładność Czarne', lblInacc: 'Niedokładności', lblMistake: 'Błędy', lblBlunder: 'Poważne błędy',
+        revClassBest: 'Świetny ruch', revClassGood: 'Dobry ruch', revClassInacc: 'Niedokładność (?!) – lepiej:', revClassMistake: 'Błąd (?) – lepiej:', revClassBlunder: 'Poważny błąd (??) – lepiej:',
+        revEvalChange: (before, after) => `Ocena: ${before} → ${after}`,
+        goWinTitle: '🏆 Wygrałeś!', goLossTitle: '😞 Przegrałeś', goWinNoMoves: (winnerIsWhite, moveNum) => `${winnerIsWhite ? 'Białe' : 'Czarne'} wygrały w ${moveNum}. ruchu.`,
+        goDrawTitle: '🤝 Remis', goDrawDesc: '30 ruchów damkami bez bicia.',
+        goTimeoutLoss: '⏱ Czas minął – Przegrana', goTimeoutWin: '⏱ Czas minął – Wygrana!', goTimeoutDesc: (loserIsWhite) => loserIsWhite ? 'Białym skończył się czas.' : 'Czarnym skończył się czas.',
+        goResignTitle: '🏳 Partia poddana', goResignDesc: 'Poddałeś partię.'
       }
     };
 
@@ -1746,9 +2082,12 @@
       }
 
       if (captureMoves.length > 0) {
-        // Přednost skoku s nejvyšším počtem zajatých kamenů
+        // Pravidla České dámy: přednost má skok s nejvyšším počtem zajatých kamenů;
+        // při shodném počtu zajatých kamenů má přednost skok dámou před obyčejným kamenem.
         const maxCaps = Math.max(...captureMoves.map(m => m.captured.length));
-        return captureMoves.filter(m => m.captured.length === maxCaps);
+        const maxMoves = captureMoves.filter(m => m.captured.length === maxCaps);
+        const kingJumps = maxMoves.filter(m => m.wasKing);
+        return kingJumps.length > 0 ? kingJumps : maxMoves;
       }
       return quietMoves;
     }
@@ -1977,7 +2316,9 @@
         }
         if (caps.length > 0) {
           const maxC = Math.max(...caps.map(m => m.captured.length));
-          return caps.filter(m => m.captured.length === maxC);
+          const maxM = caps.filter(m => m.captured.length === maxC);
+          const kingJ = maxM.filter(m => m.wasKing);
+          return kingJ.length > 0 ? kingJ : maxM;
         }
         return quiets;
       }
@@ -2000,34 +2341,84 @@
         };
       }
 
+      // Zobrist Transposition Table pro Dámu
+      let zSeed = 918273;
+      function zRand() { zSeed ^= zSeed << 13; zSeed ^= zSeed >>> 17; zSeed ^= zSeed << 5; return zSeed >>> 0; }
+      const Z_CELL = new Uint32Array(5 * 64);
+      for (let i = 0; i < 5 * 64; i++) Z_CELL[i] = zRand();
+      const Z_SIDE = zRand();
+      const TT_CAP = 65536;
+      const TT_MASK = TT_CAP - 1;
+      const ttKey = new Uint32Array(TT_CAP);
+      const ttDep = new Int8Array(TT_CAP);
+      const ttFlg = new Uint8Array(TT_CAP);
+      const ttVal = new Int32Array(TT_CAP);
+      const ttBestSan = new Array(TT_CAP);
+
+      function hashState(state) {
+        let h = state.turn === 'b' ? Z_SIDE : 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = state.board[r][c];
+            if (!p) continue;
+            const code = p.color === 'w' ? (p.king ? 2 : 1) : (p.king ? 4 : 3);
+            h ^= Z_CELL[code * 64 + (r * 8 + c)];
+          }
+        }
+        return h >>> 0;
+      }
+
       function evalState(state, precomputedMoves) {
         const moves = precomputedMoves || getLegalMoves(state);
         if (moves.length === 0) return state.turn === 'w' ? -99999 : 99999;
         if (state.kingQuietPlies >= 60) return 0;
         let score = 0;
+        let wTotal = 0, bTotal = 0;
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
             const p = state.board[r][c];
             if (!p) continue;
             const adv = p.color === 'w' ? (7 - r) : r;
-            const centerBonus = (c >= 2 && c <= 5 && r >= 2 && r <= 5) ? 14 : 0;
-            const backRowBonus = (!p.king && adv === 0) ? 16 : 0;
-            const val = p.king ? (330 + centerBonus * 1.5) : (100 + adv * 6 + centerBonus + backRowBonus);
-            score += p.color === 'w' ? val : -val;
+            const centerBonus = (c >= 2 && c <= 5 && r >= 2 && r <= 5) ? 16 : ((c >= 1 && c <= 6 && r >= 2 && r <= 5) ? 7 : 0);
+            const backRowBonus = (!p.king && adv === 0) ? 18 : 0;
+            const wingPenalty = (!p.king && (c === 0 || c === 7)) ? -6 : 0;
+            // Kontrola hlavních diagonál pro dámu
+            const mainDiagBonus = (p.king && (r === c || r + c === 7)) ? 24 : 0;
+            const val = p.king
+              ? (340 + centerBonus * 1.5 + mainDiagBonus)
+              : (100 + adv * 7 + centerBonus + backRowBonus + wingPenalty);
+            if (p.color === 'w') { score += val; wTotal++; }
+            else { score -= val; bTotal++; }
           }
         }
+        // Bonus za zjednodušení při materiálové převaze
+        if (wTotal > bTotal && score > 120) score += (12 - bTotal) * 8;
+        else if (bTotal > wTotal && score < -120) score -= (12 - wTotal) * 8;
         return score;
       }
 
-      function orderMoves(moves) {
+      function orderMoves(moves, ttSan) {
         return moves.sort((a, b) => {
-          const sa = a.captured.length * 150 + (a.promotes ? 220 : 0);
-          const sb = b.captured.length * 150 + (b.promotes ? 220 : 0);
+          if (ttSan) {
+            if (a.san === ttSan) return -1;
+            if (b.san === ttSan) return 1;
+          }
+          const sa = a.captured.length * 200 + (a.promotes ? 260 : 0) + (a.wasKing ? 15 : 0);
+          const sb = b.captured.length * 200 + (b.promotes ? 260 : 0) + (b.wasKing ? 15 : 0);
           return sb - sa;
         });
       }
 
+      let searchAborted = false;
+      let curDeadline = 0;
+      let nodesVisited = 0;
+
       function quiescence(state, alpha, beta, maximizing, qDepth) {
+        nodesVisited++;
+        if ((nodesVisited & 511) === 0 && curDeadline > 0 && performance.now() > curDeadline) {
+          searchAborted = true;
+          return 0;
+        }
         const moves = getLegalMoves(state);
         const standPat = evalState(state, moves);
         if (qDepth <= 0 || moves.length === 0) return standPat;
@@ -2036,6 +2427,7 @@
         if (maximizing) {
           for (const m of moves) {
             const sc = quiescence(applyMove(state, m), alpha, beta, false, qDepth - 1);
+            if (searchAborted) return 0;
             if (sc >= beta) return beta;
             if (sc > alpha) alpha = sc;
           }
@@ -2043,6 +2435,7 @@
         } else {
           for (const m of moves) {
             const sc = quiescence(applyMove(state, m), alpha, beta, true, qDepth - 1);
+            if (searchAborted) return 0;
             if (sc <= alpha) return alpha;
             if (sc < beta) beta = sc;
           }
@@ -2050,61 +2443,102 @@
         }
       }
 
-      function minimax(state, depth, alpha, beta, maximizing, useQuiescence, deadline) {
-        if (deadline && performance.now() > deadline) return evalState(state);
+      function minimax(state, depth, alpha, beta, maximizing, useQuiescence) {
+        nodesVisited++;
+        if ((nodesVisited & 511) === 0 && curDeadline > 0 && performance.now() > curDeadline) {
+          searchAborted = true;
+          return 0;
+        }
+
+        const origAlpha = alpha, origBeta = beta;
+        const h = hashState(state);
+        const idx = h & TT_MASK;
+        let ttSan = null;
+        if (ttFlg[idx] !== 0 && ttKey[idx] === h) {
+          ttSan = ttBestSan[idx];
+          if (ttDep[idx] >= depth) {
+            const val = ttVal[idx];
+            if (ttFlg[idx] === 1) return val;
+            if (ttFlg[idx] === 2 && val <= alpha) return alpha;
+            if (ttFlg[idx] === 3 && val >= beta) return beta;
+          }
+        }
+
         const moves = getLegalMoves(state);
         if (moves.length === 0 || state.kingQuietPlies >= 60) {
           const base = evalState(state, moves);
-          return base > 0 ? base + depth * 12 : (base < 0 ? base - depth * 12 : 0);
+          return base > 0 ? base + depth * 15 : (base < 0 ? base - depth * 15 : 0);
         }
-        if (depth === 0) {
-          return useQuiescence ? quiescence(state, alpha, beta, maximizing, 3) : evalState(state, moves);
+        if (depth <= 0) {
+          return useQuiescence ? quiescence(state, alpha, beta, maximizing, 5) : evalState(state, moves);
         }
 
-        orderMoves(moves);
+        orderMoves(moves, ttSan);
+        let bestMoveSan = moves[0].san;
+
         if (maximizing) {
           let maxEv = -Infinity;
           for (const m of moves) {
-            const ev = minimax(applyMove(state, m), depth - 1, alpha, beta, false, useQuiescence, deadline);
-            if (ev > maxEv) maxEv = ev;
+            const ev = minimax(applyMove(state, m), depth - 1, alpha, beta, false, useQuiescence);
+            if (searchAborted) return 0;
+            if (ev > maxEv) { maxEv = ev; bestMoveSan = m.san; }
             if (ev > alpha) alpha = ev;
             if (beta <= alpha) break;
           }
+          ttKey[idx] = h; ttDep[idx] = depth; ttVal[idx] = maxEv; ttBestSan[idx] = bestMoveSan;
+          ttFlg[idx] = maxEv <= origAlpha ? 2 : (maxEv >= origBeta ? 3 : 1);
           return maxEv;
         } else {
           let minEv = Infinity;
           for (const m of moves) {
-            const ev = minimax(applyMove(state, m), depth - 1, alpha, beta, true, useQuiescence, deadline);
-            if (ev < minEv) minEv = ev;
+            const ev = minimax(applyMove(state, m), depth - 1, alpha, beta, true, useQuiescence);
+            if (searchAborted) return 0;
+            if (ev < minEv) { minEv = ev; bestMoveSan = m.san; }
             if (ev < beta) beta = ev;
             if (beta <= alpha) break;
           }
+          ttKey[idx] = h; ttDep[idx] = depth; ttVal[idx] = minEv; ttBestSan[idx] = bestMoveSan;
+          ttFlg[idx] = minEv <= origAlpha ? 2 : (minEv >= origBeta ? 3 : 1);
           return minEv;
         }
       }
 
-      function searchBest(state, depth, useQuiescence, timeLimitMs, randomness) {
-        const moves = orderMoves(getLegalMoves(state));
-        if (moves.length === 0) return { bestMove: null, bestScore: evalState(state, moves) };
-        if (moves.length === 1 && randomness === 0) {
-          const next = applyMove(state, moves[0]);
-          const sc = minimax(next, Math.max(1, depth - 1), -Infinity, Infinity, next.turn === 'w', useQuiescence, null);
-          return { bestMove: moves[0], bestScore: sc };
-        }
+      function searchBest(state, maxDepth, useQuiescence, timeLimitMs, randomness) {
+        const moves = orderMoves(getLegalMoves(state), null);
+        if (moves.length === 0) return { bestMove: null, bestScore: evalState(state, moves), rootMap: {} };
 
         const maximizing = state.turn === 'w';
-        const deadline = timeLimitMs ? performance.now() + timeLimitMs : null;
-        const scored = [];
+        const deadline = timeLimitMs ? performance.now() + timeLimitMs : 0;
+        searchAborted = false;
+        nodesVisited = 0;
 
-        for (const m of moves) {
-          const next = applyMove(state, m);
-          const sc = minimax(next, depth - 1, -Infinity, Infinity, !maximizing, useQuiescence, deadline);
-          const jitter = randomness > 0 ? (Math.random() - 0.5) * randomness : 0;
-          scored.push({ move: m, rawScore: sc, sortScore: sc + jitter });
+        let bestMove = moves[0];
+        let bestScore = 0;
+        let finalScored = [];
+
+        for (let d = 1; d <= maxDepth; d++) {
+          curDeadline = d === 1 ? 0 : deadline;
+          const scored = [];
+          for (const m of moves) {
+            const next = applyMove(state, m);
+            const sc = minimax(next, d - 1, -Infinity, Infinity, !maximizing, useQuiescence);
+            if (searchAborted) break;
+            const jitter = randomness > 0 ? (Math.random() - 0.5) * randomness : 0;
+            scored.push({ move: m, rawScore: sc, sortScore: sc + jitter });
+          }
+          if (searchAborted && d > 1) break;
+          scored.sort((a, b) => maximizing ? b.sortScore - a.sortScore : a.sortScore - b.sortScore);
+          finalScored = scored;
+          bestMove = scored[0].move;
+          bestScore = scored[0].rawScore;
+          if (Math.abs(bestScore) >= 85000) break;
         }
 
-        scored.sort((a, b) => maximizing ? b.sortScore - a.sortScore : a.sortScore - b.sortScore);
-        return { bestMove: scored[0].move, bestScore: scored[0].rawScore };
+        const rootMap = {};
+        for (const item of finalScored) {
+          rootMap[item.move.san] = item.rawScore;
+        }
+        return { bestMove, bestScore, rootMap };
       }
 
       self.onmessage = function(e) {
@@ -2112,6 +2546,15 @@
         if (msg.type === 'bestMove') {
           const res = searchBest(msg.state, msg.depth, msg.quiescence, msg.time, msg.rand);
           self.postMessage({ type: 'bestMoveResult', sessionId: msg.sessionId, move: res.bestMove });
+        } else if (msg.type === 'evaluateHints') {
+          const res = searchBest(msg.state, 8, true, 900, 0);
+          self.postMessage({
+            type: 'hintsResult',
+            plyCount: msg.plyCount,
+            bestMove: res.bestMove,
+            bestScore: res.bestScore,
+            rootMap: res.rootMap
+          });
         } else if (msg.type === 'analyzeGame') {
           let tempState = msg.initialState;
           const history = msg.history;
@@ -2121,7 +2564,7 @@
             const played = history[i];
             const isWhite = played.color === 'w';
 
-            const bestInfo = searchBest(tempState, 4, true, 300, 0);
+            const bestInfo = searchBest(tempState, 7, true, 340, 0);
             const bestEval = bestInfo.bestScore;
             const bestSan = bestInfo.bestMove ? bestInfo.bestMove.san : played.san;
 
@@ -2131,7 +2574,7 @@
             if (afterMoves.length === 0) {
               playedEval = isWhite ? 99999 : -99999;
             } else {
-              const afterSearch = searchBest(tempState, 3, true, 220, 0);
+              const afterSearch = searchBest(tempState, 6, true, 240, 0);
               playedEval = afterSearch.bestScore;
             }
 
@@ -2169,13 +2612,22 @@
     const MainThreadCheckersAI = (() => {
       function ordM(moves) {
         return moves.sort((a, b) => {
-          const sa = a.captured.length * 150 + (a.promotes ? 220 : 0);
-          const sb = b.captured.length * 150 + (b.promotes ? 220 : 0);
+          const sa = a.captured.length * 200 + (a.promotes ? 260 : 0) + (a.wasKing ? 15 : 0);
+          const sb = b.captured.length * 200 + (b.promotes ? 260 : 0) + (b.wasKing ? 15 : 0);
           return sb - sa;
         });
       }
 
+      let mtAborted = false;
+      let mtDeadline = 0;
+      let mtNodes = 0;
+
       function qSearch(state, alpha, beta, maximizing, qDepth) {
+        mtNodes++;
+        if ((mtNodes & 511) === 0 && mtDeadline > 0 && performance.now() > mtDeadline) {
+          mtAborted = true;
+          return 0;
+        }
         const moves = getLegalMovesForState(state);
         const standPat = evaluateCheckersState(state);
         if (qDepth <= 0 || moves.length === 0) return standPat;
@@ -2184,6 +2636,7 @@
         if (maximizing) {
           for (const m of moves) {
             const sc = qSearch(applyMoveToState(state, m), alpha, beta, false, qDepth - 1);
+            if (mtAborted) return 0;
             if (sc >= beta) return beta;
             if (sc > alpha) alpha = sc;
           }
@@ -2191,6 +2644,7 @@
         } else {
           for (const m of moves) {
             const sc = qSearch(applyMoveToState(state, m), alpha, beta, true, qDepth - 1);
+            if (mtAborted) return 0;
             if (sc <= alpha) return alpha;
             if (sc < beta) beta = sc;
           }
@@ -2198,22 +2652,27 @@
         }
       }
 
-      function abSearch(state, depth, alpha, beta, maximizing, useQ, deadline) {
-        if (deadline && performance.now() > deadline) return evaluateCheckersState(state);
+      function abSearch(state, depth, alpha, beta, maximizing, useQ) {
+        mtNodes++;
+        if ((mtNodes & 511) === 0 && mtDeadline > 0 && performance.now() > mtDeadline) {
+          mtAborted = true;
+          return 0;
+        }
         const moves = getLegalMovesForState(state);
         if (moves.length === 0 || state.kingQuietPlies >= 60) {
           const base = evaluateCheckersState(state);
-          return base > 0 ? base + depth * 12 : (base < 0 ? base - depth * 12 : 0);
+          return base > 0 ? base + depth * 15 : (base < 0 ? base - depth * 15 : 0);
         }
-        if (depth === 0) {
-          return useQ ? qSearch(state, alpha, beta, maximizing, 3) : evaluateCheckersState(state);
+        if (depth <= 0) {
+          return useQ ? qSearch(state, alpha, beta, maximizing, 5) : evaluateCheckersState(state);
         }
 
         ordM(moves);
         if (maximizing) {
           let maxEv = -Infinity;
           for (const m of moves) {
-            const ev = abSearch(applyMoveToState(state, m), depth - 1, alpha, beta, false, useQ, deadline);
+            const ev = abSearch(applyMoveToState(state, m), depth - 1, alpha, beta, false, useQ);
+            if (mtAborted) return 0;
             if (ev > maxEv) maxEv = ev;
             if (ev > alpha) alpha = ev;
             if (beta <= alpha) break;
@@ -2222,7 +2681,8 @@
         } else {
           let minEv = Infinity;
           for (const m of moves) {
-            const ev = abSearch(applyMoveToState(state, m), depth - 1, alpha, beta, true, useQ, deadline);
+            const ev = abSearch(applyMoveToState(state, m), depth - 1, alpha, beta, true, useQ);
+            if (mtAborted) return 0;
             if (ev < minEv) minEv = ev;
             if (ev < beta) beta = ev;
             if (beta <= alpha) break;
@@ -2231,28 +2691,42 @@
         }
       }
 
-      function searchBest(state, depth, useQ, timeLimitMs, randomness) {
+      function searchBest(state, maxDepth, useQ, timeLimitMs, randomness) {
         const moves = ordM(getLegalMovesForState(state));
-        if (moves.length === 0) return { bestMove: null, bestScore: evaluateCheckersState(state) };
-        if (moves.length === 1 && randomness === 0) {
-          const next = applyMoveToState(state, moves[0]);
-          const sc = abSearch(next, Math.max(1, depth - 1), -Infinity, Infinity, next.turn === 'w', useQ, null);
-          return { bestMove: moves[0], bestScore: sc };
-        }
+        if (moves.length === 0) return { bestMove: null, bestScore: evaluateCheckersState(state), rootMap: {} };
 
         const maximizing = state.turn === 'w';
-        const deadline = timeLimitMs ? performance.now() + timeLimitMs : null;
-        const scored = [];
+        const deadline = timeLimitMs ? performance.now() + timeLimitMs : 0;
+        mtAborted = false;
+        mtNodes = 0;
 
-        for (const m of moves) {
-          const next = applyMoveToState(state, m);
-          const sc = abSearch(next, depth - 1, -Infinity, Infinity, !maximizing, useQ, deadline);
-          const jitter = randomness > 0 ? (Math.random() - 0.5) * randomness : 0;
-          scored.push({ move: m, rawScore: sc, sortScore: sc + jitter });
+        let bestMove = moves[0];
+        let bestScore = 0;
+        let finalScored = [];
+
+        for (let d = 1; d <= maxDepth; d++) {
+          mtDeadline = d === 1 ? 0 : deadline;
+          const scored = [];
+          for (const m of moves) {
+            const next = applyMoveToState(state, m);
+            const sc = abSearch(next, d - 1, -Infinity, Infinity, !maximizing, useQ);
+            if (mtAborted) break;
+            const jitter = randomness > 0 ? (Math.random() - 0.5) * randomness : 0;
+            scored.push({ move: m, rawScore: sc, sortScore: sc + jitter });
+          }
+          if (mtAborted && d > 1) break;
+          scored.sort((a, b) => maximizing ? b.sortScore - a.sortScore : a.sortScore - b.sortScore);
+          finalScored = scored;
+          bestMove = scored[0].move;
+          bestScore = scored[0].rawScore;
+          if (Math.abs(bestScore) >= 85000) break;
         }
 
-        scored.sort((a, b) => maximizing ? b.sortScore - a.sortScore : a.sortScore - b.sortScore);
-        return { bestMove: scored[0].move, bestScore: scored[0].rawScore };
+        const rootMap = {};
+        for (const item of finalScored) {
+          rootMap[item.move.san] = item.rawScore;
+        }
+        return { bestMove, bestScore, rootMap };
       }
 
       async function analyzeGameAsync(initialState, history, onProgress) {
@@ -2340,7 +2814,7 @@
       5: { short: '~1600 ELO', depth: 4, rand: 10, quiescence: true, time: 750 },
       6: { short: '~1850 ELO', depth: 5, rand: 4, quiescence: true, time: 1000 },
       7: { short: '~2100 ELO', depth: 6, rand: 0, quiescence: true, time: 1400 },
-      8: { short: '~2350+ ELO', depth: 7, rand: 0, quiescence: true, time: 2000 }
+      8: { short: '~2350+ ELO', depth: 9, rand: 0, quiescence: true, time: 2400 }
     };
 
     let gameState = { board: createInitialBoard(), turn: 'w', kingQuietPlies: 0 };
@@ -2821,10 +3295,50 @@
       return Array.from(threatenedSquares);
     }
 
+    let positionHintCache = { plyCount: -1, bestScore: null, bestMove: null, rootMap: null, pending: false };
+
+    function requestPositionHintAnalysis() {
+      if (!showMoveHints || gameEnded || isAiThinking || reviewPlyIndex !== null || gameState.turn !== playerColor) return;
+      const plyCount = moveHistory.length;
+      if (positionHintCache.plyCount === plyCount) return;
+      const stateSnap = { board: cloneBoard(gameState.board), turn: gameState.turn, kingQuietPlies: gameState.kingQuietPlies };
+      positionHintCache = { plyCount, bestScore: null, bestMove: null, rootMap: null, pending: true };
+
+      if (aiWorker && !useMainThreadFallback) {
+        aiWorker.postMessage({ type: 'evaluateHints', plyCount, state: stateSnap });
+      } else {
+        setTimeout(() => {
+          if (moveHistory.length !== plyCount) return;
+          const res = MainThreadCheckersAI.searchBest(stateSnap, 7, true, 650, 0);
+          positionHintCache = { plyCount, bestScore: res.bestScore, bestMove: res.bestMove, rootMap: res.rootMap, pending: false };
+          if (selectedSquare && showMoveHints) updateBoardHighlights();
+        }, 15);
+      }
+    }
+
     function classifyCandidateMoves(moves) {
       if (!moves || moves.length === 0) return {};
 
       const isWhite = (playerColor === 'w');
+      const plyCount = moveHistory.length;
+
+      if (positionHintCache.plyCount !== plyCount) {
+        const quickGlobal = MainThreadCheckersAI.searchBest(gameState, 6, true, 320, 0);
+        positionHintCache = {
+          plyCount,
+          bestScore: quickGlobal.bestScore,
+          bestMove: quickGlobal.bestMove,
+          rootMap: quickGlobal.rootMap,
+          pending: true
+        };
+        if (aiWorker && !useMainThreadFallback) {
+          const stateSnap = { board: cloneBoard(gameState.board), turn: gameState.turn, kingQuietPlies: gameState.kingQuietPlies };
+          aiWorker.postMessage({ type: 'evaluateHints', plyCount, state: stateSnap });
+        }
+      }
+
+      const globalBestPlayerScore = isWhite ? positionHintCache.bestScore : -positionHintCache.bestScore;
+      const globalBestSan = positionHintCache.bestMove ? positionHintCache.bestMove.san : '';
       const evaluated = [];
 
       for (const m of moves) {
@@ -2838,16 +3352,10 @@
           score = isWhite ? 99999 : -99999;
           isWin = true;
         } else {
-          let bestOppEval = isWhite ? Infinity : -Infinity;
-          for (const om of oppMoves) {
-            const afterOpp = applyMoveToState(afterPlayer, om);
-            const ev = evaluateCheckersState(afterOpp);
-            if (isWhite ? (ev < bestOppEval) : (ev > bestOppEval)) {
-              bestOppEval = ev;
-              oppBestReply = om;
-            }
-          }
-          score = bestOppEval;
+          const cachedWhiteScore = positionHintCache.rootMap ? positionHintCache.rootMap[m.san] : undefined;
+          const deepRes = MainThreadCheckersAI.searchBest(afterPlayer, 5, true, 160, 0);
+          score = cachedWhiteScore !== undefined ? cachedWhiteScore : deepRes.bestScore;
+          oppBestReply = deepRes.bestMove;
         }
 
         const playerScore = isWhite ? score : -score;
@@ -2861,14 +3369,15 @@
       }
 
       evaluated.sort((a, b) => b.score - a.score);
-      const bestScore = evaluated[0].score;
+      const referenceBestScore = Math.max(evaluated[0].score, globalBestPlayerScore);
       const classification = {};
       let topHint = null;
 
       for (let i = 0; i < evaluated.length; i++) {
         const item = evaluated[i];
-        const diff = bestScore - item.score;
+        const diffFromGlobalBest = referenceBestScore - item.score;
         const m = item.move;
+        const allowsOpponentJump = item.oppBestReply && item.oppBestReply.captured.length > 0 && item.oppBestReply.captured.length > m.captured.length;
 
         let tier = 'normal';
         let title = t('hintNormalTitle');
@@ -2882,17 +3391,17 @@
           tier = 'bad';
           title = t('hintCritTitle');
           reason = t('hintCritReason');
-        } else if (diff >= 95) {
+        } else if (diffFromGlobalBest >= 85 || (allowsOpponentJump && diffFromGlobalBest >= 65)) {
           tier = 'bad';
           title = t('hintBadTitle');
           if (item.oppBestReply && item.oppBestReply.captured.length > 0) {
             reason = t('hintBadJump', item.to, item.oppBestReply.san);
           } else {
-            reason = t('hintBadEval', (diff / 100).toFixed(1));
+            reason = t('hintBadEval', (diffFromGlobalBest / 100).toFixed(1));
           }
-        } else if (diff <= 28) {
+        } else if (diffFromGlobalBest <= 22 && !allowsOpponentJump) {
           tier = 'good';
-          title = i === 0 ? t('hintBestTitle') : t('hintGoodTitle');
+          title = diffFromGlobalBest <= 5 ? t('hintBestTitle') : t('hintGoodTitle');
           if (m.captured.length > 0) {
             reason = t('hintGoodCap', m.captured.length, m.san);
           } else if (m.promotes) {
@@ -2905,7 +3414,11 @@
         } else {
           tier = 'normal';
           title = t('hintPlayableTitle');
-          reason = t('hintPlayableSolid', m.san);
+          if (globalBestSan && globalBestSan !== m.san && diffFromGlobalBest >= 35) {
+            reason = `${t('hintPlayableSolid', m.san)} (★ ${globalBestSan})`;
+          } else {
+            reason = t('hintPlayableSolid', m.san);
+          }
         }
 
         const entry = { tier, title, reason, san: m.san };
@@ -3737,7 +4250,7 @@
       updateUI();
       await animateMove3D(bestMove);
       updateBoardHighlights();
-      checkGameOver();
+      if (!checkGameOver()) requestPositionHintAnalysis();
     }
 
     if (aiWorker) {
@@ -3745,6 +4258,17 @@
         const msg = e.data;
         if (msg.type === 'bestMoveResult') {
           await handleComputedAiMove(msg.sessionId, msg.move);
+        } else if (msg.type === 'hintsResult') {
+          if (msg.plyCount === moveHistory.length) {
+            positionHintCache = {
+              plyCount: msg.plyCount,
+              bestScore: msg.bestScore,
+              bestMove: msg.bestMove,
+              rootMap: msg.rootMap,
+              pending: false
+            };
+            if (selectedSquare && showMoveHints) updateBoardHighlights();
+          }
         } else if (msg.type === 'analysisProgress') {
           document.getElementById('analysis-status').textContent = t('analysisRunning', msg.current, msg.total);
         } else if (msg.type === 'analysisComplete') {
@@ -3903,6 +4427,7 @@
       const hudBtn = document.getElementById('btn-hints-hud');
       hudBtn.textContent = enabled ? t('hudHintsOn') : t('hudHintsOff');
       hudBtn.classList.toggle('active-hint', enabled);
+      if (enabled) requestPositionHintAnalysis();
       updateBoardHighlights();
     }
 
